@@ -1,0 +1,2196 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>निर्माण ऑरा — स्थापना व बिल्डर हँडओव्हर कमांड सेंटर | Nirman Aura</title>
+  <style>
+    :root {
+      --bg: #060b14;
+      --card: #0d1526;
+      --card-inner: #080f1d;
+      --border: rgba(0, 240, 255, 0.24);
+      --cyan: #00f0ff;
+      --emerald: #00ff9d;
+      --amber: #ffb800;
+      --pink: #ff2a6d;
+      --violet: #a855f7;
+      --blue: #38bdf8;
+      --text: #f1f5f9;
+      --muted: #cbd5e1;
+      --dim: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: 'Noto Sans Devanagari', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.65;
+      font-size: 16px;
+    }
+
+    /* Animated Subtle Neon Cyber Grid */
+    .bg-grid {
+      position: fixed; inset: 0; z-index: -2;
+      background-image:
+        linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+      background-size: 42px 42px;
+      animation: gridShift 30s linear infinite;
+    }
+    @keyframes gridShift { from { background-position: 0 0; } to { background-position: 42px 42px; } }
+    .orb { position: fixed; border-radius: 50%; filter: blur(110px); z-index: -1; opacity: 0.14; pointer-events: none; }
+    .orb-a { width: 420px; height: 420px; background: var(--cyan); top: -120px; left: -120px; }
+    .orb-b { width: 420px; height: 420px; background: var(--violet); bottom: -120px; right: -120px; }
+
+    /* Layout Helpers */
+    .container { max-width: 1360px; margin: 0 auto; padding: 0 16px; }
+    .grid { display: grid; gap: 16px; }
+    .g-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .g-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .g-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .flex { display: flex; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 14px; }
+    .mt-4 { margin-top: 18px; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-3 { margin-bottom: 14px; }
+    .mb-4 { margin-bottom: 18px; }
+    .w-full { width: 100%; }
+
+    @media (max-width: 1024px) { .g-4 { grid-template-columns: repeat(2, 1fr); } .g-3 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 720px) { .g-2, .g-3, .g-4 { grid-template-columns: 1fr; } }
+
+    /* Cards */
+    .card {
+      background: rgba(13, 21, 38, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .card:hover { border-color: rgba(0, 240, 255, 0.48); }
+    .card-inner { background: var(--card-inner); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 12px; padding: 14px; }
+    .b-cyan { border-color: rgba(0, 240, 255, 0.55); box-shadow: 0 0 20px rgba(0, 240, 255, 0.12); }
+    .b-emerald { border-color: rgba(0, 255, 157, 0.5); box-shadow: 0 0 20px rgba(0, 255, 157, 0.1); }
+    .b-violet { border-color: rgba(168, 85, 247, 0.5); box-shadow: 0 0 20px rgba(168, 85, 247, 0.12); }
+    .b-amber { border-color: rgba(255, 184, 0, 0.55); box-shadow: 0 0 20px rgba(255, 184, 0, 0.12); }
+    .b-pink { border-color: rgba(255, 42, 109, 0.6); box-shadow: 0 0 20px rgba(255, 42, 109, 0.16); }
+
+    /* Typography */
+    .t-cyan { color: var(--cyan); }
+    .t-emerald { color: var(--emerald); }
+    .t-amber { color: var(--amber); }
+    .t-pink { color: var(--pink); }
+    .t-violet { color: var(--violet); }
+    .t-muted { color: var(--muted); }
+    .t-dim { color: var(--dim); }
+    .text-xs { font-size: 0.85rem; }
+    .text-sm { font-size: 0.95rem; }
+    .text-base { font-size: 1rem; }
+    .text-lg { font-size: 1.2rem; }
+    .text-xl { font-size: 1.5rem; }
+    .font-bold { font-weight: 700; }
+    .font-black { font-weight: 800; }
+
+    /* Sticky Header */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(6, 11, 20, 0.96);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(0, 240, 255, 0.25);
+      padding: 12px 0;
+    }
+    .brand-title {
+      font-size: 1.18rem; font-weight: 800; line-height: 1.3;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald), #e2e8f0);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 15px; border-radius: 12px; border: 1px solid rgba(148, 163, 184, 0.35);
+      background: #131e36; color: #f8fafc; font-size: 0.92rem; font-weight: 700;
+      cursor: pointer; transition: all 0.2s; font-family: inherit;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--cyan); }
+    .btn:active { transform: scale(0.98); }
+    .btn-cyan { background: rgba(0, 240, 255, 0.16); border-color: var(--cyan); color: #e0feff; box-shadow: 0 0 12px rgba(0, 240, 255, 0.2); }
+    .btn-emerald { background: rgba(0, 255, 157, 0.15); border-color: var(--emerald); color: #e2fff3; box-shadow: 0 0 12px rgba(0, 255, 157, 0.18); }
+    .btn-violet { background: rgba(168, 85, 247, 0.18); border-color: var(--violet); color: #f3e8ff; }
+    .btn-amber { background: rgba(255, 184, 0, 0.16); border-color: var(--amber); color: #fff5d6; }
+    .btn-pink { background: rgba(255, 42, 109, 0.2); border-color: var(--pink); color: #ffe0ea; }
+    .btn-sm { padding: 7px 11px; font-size: 0.85rem; border-radius: 10px; }
+
+    /* 8 Dedicated Navigation Tabs */
+    .nav-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+    @media (max-width: 1120px) { .nav-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (max-width: 580px) { .nav-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .nav-tab {
+      background: rgba(13, 21, 38, 0.85); border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px; padding: 9px 6px; text-align: center; cursor: pointer;
+      color: var(--muted); font-weight: 700; font-size: 0.85rem;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      transition: all 0.2s; font-family: inherit;
+    }
+    .nav-tab .ic { font-size: 1.25rem; }
+    .nav-tab:hover { border-color: var(--cyan); color: #fff; }
+    .nav-tab.active {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.22), rgba(168, 85, 247, 0.18));
+      border-color: var(--cyan); color: #fff;
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.28);
+    }
+
+    .tab-pane { display: none; animation: fadeIn 0.28s ease; }
+    .tab-pane.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Unified Neon Tag Pills */
+    .tag {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 800;
+      letter-spacing: 0.3px; border: 1px solid transparent; white-space: nowrap;
+    }
+    .tag-SEQ { background: rgba(0, 240, 255, 0.14); border-color: rgba(0, 240, 255, 0.65); color: #8ff9ff; }
+    .tag-PAR { background: rgba(168, 85, 247, 0.18); border-color: rgba(168, 85, 247, 0.7); color: #e9d5ff; }
+    .tag-LEGAL { background: rgba(168, 85, 247, 0.16); border-color: rgba(168, 85, 247, 0.6); color: #d8b4fe; }
+    .tag-FINANCE { background: rgba(0, 255, 157, 0.14); border-color: rgba(0, 255, 157, 0.6); color: #86ffce; }
+    .tag-TECH { background: rgba(255, 184, 0, 0.16); border-color: rgba(255, 184, 0, 0.65); color: #ffe08a; }
+    .tag-GOV { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.65); color: #bae6fd; }
+    .tag-HANDOVER { background: rgba(244, 114, 182, 0.18); border-color: rgba(244, 114, 182, 0.65); color: #fbcfe8; }
+    .tag-CRITICAL { background: rgba(255, 42, 109, 0.22); border-color: var(--pink); color: #ff8fb1; animation: pulseTag 1.7s infinite; }
+    .tag-GATE-1 { background: rgba(255, 184, 0, 0.24); border-color: var(--amber); color: #ffe599; }
+    .tag-STATUTORY { background: rgba(56, 189, 248, 0.2); border-color: var(--blue); color: #7dd3fc; }
+    @keyframes pulseTag { 0%,100% { box-shadow: 0 0 0 0 rgba(255,42,109,0.5); } 50% { box-shadow: 0 0 10px 2px rgba(255,42,109,0.4); } }
+
+    .member-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
+      background: rgba(0, 240, 255, 0.1); border: 1px solid rgba(0, 240, 255, 0.4); color: #e0feff;
+    }
+
+    .filter-chip {
+      padding: 7px 13px; border-radius: 999px; font-size: 0.85rem; font-weight: 700;
+      background: #0d1526; border: 1px solid rgba(148, 163, 184, 0.35); color: var(--muted);
+      cursor: pointer; transition: all 0.2s; font-family: inherit;
+    }
+    .filter-chip.active { background: rgba(0, 240, 255, 0.22); border-color: var(--cyan); color: #fff; box-shadow: 0 0 12px rgba(0, 240, 255, 0.28); }
+
+    /* Form Controls */
+    input, select, textarea {
+      background: #070d1c; border: 1px solid rgba(148, 163, 184, 0.38); color: #f8fafc;
+      border-radius: 10px; padding: 10px 12px; font-size: 16px; font-family: inherit; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.2); }
+    input[type="range"] { padding: 0; accent-color: var(--cyan); cursor: pointer; }
+    input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--emerald); cursor: pointer; }
+
+    /* Mobile-First Touch, Swipe Hints & Bottom Navigation */
+    .touch-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .swipe-hint {
+      display: none; text-align: center; font-size: 0.78rem; font-weight: 700;
+      color: var(--cyan); opacity: 0.85; margin-bottom: 6px; letter-spacing: 0.4px;
+    }
+    .mobile-bottom-nav {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+      background: rgba(6, 11, 20, 0.97); backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(0, 240, 255, 0.35);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px;
+    }
+    .m-nav-btn {
+      background: transparent; border: none; color: var(--dim);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 48px; border-radius: 10px; font-size: 0.7rem; font-weight: 700;
+      cursor: pointer; font-family: inherit; gap: 2px;
+    }
+    .m-nav-btn .ic { font-size: 1.2rem; }
+    .m-nav-btn.active { color: var(--cyan); background: rgba(0, 240, 255, 0.14); }
+
+    @media (max-width: 767px) {
+      .nav-grid { display: none; }
+      .mobile-bottom-nav { display: grid; }
+      .swipe-hint { display: block; }
+      main.container { padding-bottom: 92px !important; }
+      .btn { min-height: 44px; }
+      .card { padding: 15px; }
+      .brand-title { font-size: 1.02rem; }
+    }
+
+    @media print {
+      body { background: #fff !important; color: #000 !important; }
+      header, .mobile-bottom-nav, .bg-grid, .orb, #toastBox, .btn { display: none !important; }
+      .card, .card-inner { background: #fff !important; color: #000 !important; border: 1px solid #999 !important; box-shadow: none !important; }
+      .tab-pane { display: block !important; page-break-inside: avoid; }
+    }
+
+    /* SVG Flow & CPM Animations */
+    .flow-arrow-crit { stroke: var(--pink); stroke-width: 3; stroke-dasharray: 8 5; animation: dashMove 1.1s linear infinite; filter: drop-shadow(0 0 5px var(--pink)); }
+    .flow-arrow-seq { stroke: var(--cyan); stroke-width: 2.5; stroke-dasharray: 7 5; animation: dashMove 1.6s linear infinite; }
+    .flow-arrow-par { stroke: var(--violet); stroke-width: 2.4; stroke-dasharray: 6 5; animation: dashMove 1.8s linear infinite; }
+    @keyframes dashMove { to { stroke-dashoffset: -26; } }
+
+    /* Gantt Chart */
+    .gantt-wrap { overflow-x: auto; position: relative; }
+    .gantt-table { min-width: 920px; position: relative; }
+    .gantt-row { display: grid; grid-template-columns: 290px 1fr; align-items: center; border-bottom: 1px solid rgba(148, 163, 184, 0.14); min-height: 52px; }
+    .gantt-track { position: relative; height: 38px; background: repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 8.33%); }
+    .gantt-bar {
+      position: absolute; top: 6px; height: 26px; border-radius: 8px;
+      display: flex; align-items: center; padding: 0 8px; font-size: 0.78rem; font-weight: 800;
+      color: #fff; cursor: pointer; overflow: hidden; white-space: nowrap; transition: all 0.25s;
+    }
+    .gantt-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; opacity: 0.48; transition: width 0.4s; }
+    .gantt-bar span { position: relative; z-index: 2; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); }
+    .gantt-today { position: absolute; top: 0; bottom: 0; width: 2.5px; background: var(--amber); box-shadow: 0 0 10px var(--amber); z-index: 5; pointer-events: none; }
+    .gantt-diamond { position: absolute; top: 11px; width: 14px; height: 14px; transform: rotate(45deg); background: var(--amber); border: 2px solid #fff; box-shadow: 0 0 10px var(--amber); z-index: 4; }
+
+    /* Laws Accordion */
+    .law-acc { background: var(--card); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 12px; overflow: hidden; }
+    .law-acc summary {
+      padding: 16px 20px; font-weight: 800; font-size: 1.05rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; list-style: none;
+      background: rgba(0, 240, 255, 0.05);
+    }
+    .law-acc summary::-webkit-details-marker { display: none; }
+    .law-acc[open] summary { border-bottom: 1px solid rgba(0, 240, 255, 0.2); color: var(--cyan); }
+    .law-body { padding: 18px 20px; font-size: 0.96rem; color: var(--muted); }
+    .law-body ul { padding-left: 20px; margin-top: 8px; }
+    .law-body li { margin-bottom: 8px; }
+
+    /* Modals & Toasts */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 80; background: rgba(3, 7, 18, 0.84); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--cyan); border-radius: 18px;
+      max-width: 660px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 22px;
+      box-shadow: 0 0 40px rgba(0, 240, 255, 0.22);
+    }
+    #toastBox { position: fixed; bottom: 20px; right: 20px; z-index: 95; display: flex; flex-direction: column; gap: 10px; max-width: 380px; }
+    .toast { background: #0d1526; border: 1.5px solid var(--emerald); color: #fff; padding: 12px 16px; border-radius: 12px; font-size: 0.92rem; font-weight: 700; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65); }
+
+    @keyframes hlPulse { 0% { box-shadow: 0 0 0 0 rgba(0,240,255,0.85); } 100% { box-shadow: 0 0 0 18px rgba(0,240,255,0); } }
+    .highlight-pulse { animation: hlPulse 0.9s ease-out 2; border-color: var(--cyan) !important; }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="orb orb-a"></div>
+  <div class="orb orb-b"></div>
+  <div id="toastBox"></div>
+
+  <!-- ========================================================= -->
+  <!-- STICKY HEADER                                             -->
+  <!-- ========================================================= -->
+  <header>
+    <div class="container">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand & Home -->
+        <div class="flex items-center gap-3">
+          <button class="btn btn-cyan btn-sm" onclick="switchTab('dashboard')" title="Home">🏠</button>
+          <div>
+            <div class="brand-title" data-i18n="appTitle">निर्माण ऑरा — स्थापना व बिल्डर हँडओव्हर कमांड सेंटर</div>
+            <div class="text-xs t-muted" data-i18n="appSub">पुणे, महाराष्ट्र • 15 सदस्य व्यवस्थापन समिती • 🛡️ Audit Ready</div>
+          </div>
+        </div>
+
+        <!-- Utility Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex" style="background:#080f1d;border:1px solid rgba(0,240,255,0.32);border-radius:11px;padding:3px;gap:4px;">
+            <button id="lang-mr" class="btn btn-sm btn-cyan" onclick="setLang('mr')">मराठी</button>
+            <button id="lang-bi" class="btn btn-sm" onclick="setLang('bi')">मराठी + EN</button>
+            <button id="lang-en" class="btn btn-sm" onclick="setLang('en')">English</button>
+          </div>
+          <button class="btn btn-sm btn-emerald" onclick="speakCurrentScreen()">🔊 <span data-i18n="voice">ऐका</span></button>
+          <button class="btn btn-sm btn-amber" onclick="openGlossary()">❓ <span data-i18n="glossary">शब्दकोश</span></button>
+          <button id="authPillBtn" class="btn btn-sm" onclick="openAuthModal()">👁️ Member View (Read-Only)</button>
+          <button id="fsBtn" class="btn btn-sm btn-cyan" onclick="toggleFullscreen()" title="Fullscreen" style="padding:6px 10px;font-size:0.78rem;">⛶ <span id="fsLabel">पूर्ण स्क्रीन</span></button>
+        </div>
+      </div>
+
+      <!-- 8 DEDICATED NAVIGATION TABS -->
+      <nav class="nav-grid">
+        <button id="nav-dashboard" class="nav-tab active" onclick="switchTab('dashboard')"><span class="ic">🏠</span><span data-i18n="tDash">डॅशबोर्ड</span></button>
+        <button id="nav-roadmap" class="nav-tab" onclick="switchTab('roadmap')"><span class="ic">➡️</span><span data-i18n="tRoad">रोडमॅप</span></button>
+        <button id="nav-gantt" class="nav-tab" onclick="switchTab('gantt')"><span class="ic">📊</span><span data-i18n="tGantt">गॅन्ट चार्ट</span></button>
+        <button id="nav-cpm" class="nav-tab" onclick="switchTab('cpm')"><span class="ic">⚡</span><span data-i18n="tCpm">CPM / PERT</span></button>
+        <button id="nav-finance" class="nav-tab" onclick="switchTab('finance')"><span class="ic">💰</span><span data-i18n="tFin">हिशोब व कागदपत्रे</span></button>
+        <button id="nav-tips" class="nav-tab" onclick="switchTab('tips')"><span class="ic">💡</span><span data-i18n="tTips">टिप्स व ट्रॅप्स</span></button>
+        <button id="nav-team" class="nav-tab" onclick="switchTab('team')"><span class="ic">👥</span><span data-i18n="tTeam">समिती व कार्यवाटप</span></button>
+        <button id="nav-laws" class="nav-tab" onclick="switchTab('laws')"><span class="ic">⚖️</span><span data-i18n="tLaws">कायदे व नियम</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- MAIN CONTENT                                              -->
+  <!-- ========================================================= -->
+  <main class="container" style="padding-top:20px; padding-bottom:54px;">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="tab-pane active">
+      <div class="card b-cyan mb-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div class="font-black text-sm t-cyan">🟢 <span data-i18n="whatNow">आता काय करायचे? (अध्यक्षांसाठी पुढचे महत्त्वाचे पाऊल)</span></div>
+          <div id="heroTags" class="flex flex-wrap gap-2"></div>
+        </div>
+        <h2 id="heroTitle" class="text-xl font-black mb-2"></h2>
+        <p id="heroDesc" class="text-base t-muted mb-3"></p>
+        <div class="grid g-2 mb-3">
+          <div class="card-inner">
+            <div class="text-xs t-dim" data-i18n="activeSeq">सक्रिय क्रमवार टप्पा (Sequential):</div>
+            <div id="heroSeqInfo" class="font-bold text-sm t-cyan mt-2"></div>
+          </div>
+          <div class="card-inner">
+            <div class="text-xs t-dim" data-i18n="activePar">समांतर सुरू ठेवायची कामे (Parallel):</div>
+            <div id="heroParInfo" class="font-bold text-sm t-violet mt-2"></div>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button class="btn btn-cyan" onclick="jumpToHeroTask()">🚀 <span data-i18n="jumpStep">या टप्प्यावर जा</span></button>
+          <button class="btn btn-emerald" onclick="markHeroDone()">✅ <span data-i18n="markDone">पूर्ण झाले (Admin)</span></button>
+          <button class="btn btn-violet" onclick="switchTab('gantt')">📊 <span data-i18n="openGantt">गॅन्ट चार्ट पहा</span></button>
+        </div>
+      </div>
+
+      <!-- 4 Animated KPI Cards -->
+      <div class="grid g-4 mb-4">
+        <div class="card b-emerald">
+          <div class="text-xs t-dim font-bold" data-i18n="kpiProg">एकूण प्रगती</div>
+          <div class="text-xl font-black t-emerald mt-2"><span id="kpiPct">0</span>%</div>
+          <div id="kpiProgSub" class="text-xs t-muted mt-2"></div>
+        </div>
+        <div class="card b-cyan">
+          <div class="text-xs t-dim font-bold" data-i18n="kpiDays">प्रकल्प दिवस / क्रिटिकल पाथ</div>
+          <div class="text-xl font-black t-cyan mt-2">Day <span id="kpiCurDay">12</span> / <span id="kpiTotDays">120</span>d</div>
+          <div class="text-xs t-muted mt-2" data-i18n="kpiDaysSub">CPM/PERT व Gantt सिंक</div>
+        </div>
+        <div class="card b-amber">
+          <div class="text-xs t-dim font-bold" data-i18n="kpiDocs">पडताळलेली कागदपत्रे</div>
+          <div class="text-xl font-black t-amber mt-2"><span id="kpiDocsVal">0</span> / 16</div>
+          <div class="text-xs t-muted mt-2" data-i18n="kpiDocsSub">बिल्डर व कायदेशीर फाईल्स</div>
+        </div>
+        <div class="card b-pink">
+          <div class="text-xs t-dim font-bold" data-i18n="kpiCrit">क्रिटिकल / बाकी कामे</div>
+          <div class="text-xl font-black t-pink mt-2"><span id="kpiCritVal">0</span></div>
+          <div class="text-xs t-muted mt-2" data-i18n="kpiCritSub">तात्काळ लक्ष देणे आवश्यक</div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid g-2 mb-4">
+        <div class="card">
+          <h3 class="font-bold text-base mb-3">🍩 <span data-i18n="chartStatus">कामांची स्थिती (Task Status)</span></h3>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <svg id="doughnutSvg" width="160" height="160" viewBox="0 0 120 120" style="transform:rotate(-90deg)"></svg>
+            <div id="doughnutLegend" style="flex:1;min-width:170px;"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="font-bold text-base mb-3">📊 <span data-i18n="chartPhase">टप्प्यानुसार प्रगती (Phase Progress)</span></h3>
+          <div id="phaseBars" style="max-height:220px;overflow-y:auto;padding-right:6px;"></div>
+        </div>
+      </div>
+
+      <!-- Legal Route Helper + Tip Spotlight -->
+      <div class="grid g-2 mb-4">
+        <div class="card b-amber">
+          <h3 class="font-black text-base t-amber mb-3">🧭 <span data-i18n="legalHelper">कायदेशीर मार्ग निवडा (Gate-1 Decision Helper)</span></h3>
+          <div class="grid g-3 mb-3">
+            <div>
+              <div class="text-xs t-muted mb-2" data-i18n="lh1">1. नोंदणी प्रमाणपत्र?</div>
+              <select id="lhReg" class="w-full" onchange="updateLegalRoute()">
+                <option value="no">नाही / No</option>
+                <option value="yes">हो / Yes</option>
+              </select>
+            </div>
+            <div>
+              <div class="text-xs t-muted mb-2" data-i18n="lh2">2. बिल्डिंग A व B लेआउट?</div>
+              <select id="lhLayout" class="w-full" onchange="updateLegalRoute()">
+                <option value="unknown">माहीत नाही / Unknown</option>
+                <option value="single">एकच लेआउट / Single</option>
+                <option value="separate">वेगळे / Separate</option>
+              </select>
+            </div>
+            <div>
+              <div class="text-xs t-muted mb-2" data-i18n="lh3">3. MAOA Declaration?</div>
+              <select id="lhDecl" class="w-full" onchange="updateLegalRoute()">
+                <option value="unknown">माहीत नाही / Unknown</option>
+                <option value="no">नाही / No</option>
+                <option value="yes">हो / Yes</option>
+              </select>
+            </div>
+          </div>
+          <div id="legalAdviceBox" class="card-inner" style="background:rgba(255,184,0,0.08);border-color:rgba(255,184,0,0.45);"></div>
+        </div>
+
+        <div class="card b-violet">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-black text-base t-violet">💡 <span data-i18n="spotlightTitle">आजची खास टीप / युक्ती / सापळा</span></h3>
+            <button class="btn btn-sm btn-violet" onclick="nextSpotlight()">🔄 <span data-i18n="nextTip">पुढील</span></button>
+          </div>
+          <div id="spotlightContent"></div>
+        </div>
+      </div>
+
+      <!-- Statutory & Audit Readiness Panel -->
+      <div class="card b-emerald">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="font-black text-base t-emerald">🛡️ <span data-i18n="auditTitle">भविष्यकालीन ऑडिट व वैधानिक सुरक्षा कवच (Statutory & Audit Readiness)</span></h3>
+          <span class="tag tag-FINANCE">AUDIT SAFE</span>
+        </div>
+        <div class="grid g-4 mb-3 text-xs">
+          <div class="card-inner"><b>👁️ Read-Only Default:</b><div class="t-muted mt-2">सदस्यांना फक्त पाहण्याची परवानगी; बदल फक्त 5 Admin लॉगिननेच.</div></div>
+          <div class="card-inner"><b>📜 Timestamped Audit Trail:</b><div class="t-muted mt-2">कोणी, कधी व काय बदल केला याची नोंद (<span id="auditCountBadge" class="t-cyan font-bold">1</span> नोंदी).</div></div>
+          <div class="card-inner"><b>🚧 Gate-1 & Non-Blanket:</b><div class="t-muted mt-2">कायदेशीर पडताळणीशिवाय नोंदणी नाही; अपूर्ण हँडओव्हरवर सही नाही.</div></div>
+          <div class="card-inner"><b>💧 Separate Fund Tracking:</b><div class="t-muted mt-2">मेंटेनन्स, कॉर्पस व बोअरवेल निधी पूर्णपणे स्वतंत्र.</div></div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button class="btn btn-sm btn-cyan" onclick="exportBackup()">💾 Export Full Backup & Audit Trail (JSON)</button>
+          <button class="btn btn-sm btn-emerald" onclick="printAuditReport()">🖨️ Print Audit Report</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ROADMAP & ARROW FLOW ==================== -->
+    <section id="tab-roadmap" class="tab-pane">
+      <div class="card b-cyan mb-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h2 class="text-lg font-black t-cyan">➡️ <span data-i18n="arrowFlowTitle">क्रमवार बाण प्रवाह (Sequential Arrow Flow) व समांतर ट्रॅक्स</span></h2>
+          <span class="text-xs t-muted" data-i18n="arrowHint">कोणत्याही बॉक्सवर क्लिक करा आणि खालील कार्डवर जा</span>
+        </div>
+        <div class="swipe-hint">← Swipe horizontally to view full arrow flow →</div>
+        <div class="touch-scroll">
+          <svg id="arrowFlowSvg" viewBox="0 0 1120 285" style="width:100%;min-width:880px;height:auto;"></svg>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 mb-4" id="roadmapFilters"></div>
+
+      <h3 class="font-black text-base t-cyan mb-3">➡️ SEQUENTIAL MAIN TRACK (S0 ➔ S1 ➔ GATE-1 ➔ S2 ➔ S3 ➔ S4 ➔ S5 ➔ S6 ➔ S10)</h3>
+      <div id="seqCards" class="grid g-2 mb-4"></div>
+
+      <h3 class="font-black text-base t-violet mb-3">🔀 PARALLEL TRACKS (P1, P2, P3 — नोंदणीसोबत समांतर सुरू ठेवा)</h3>
+      <div id="parCards" class="grid g-3"></div>
+    </section>
+
+    <!-- ==================== TAB 3: GANTT CHART ==================== -->
+    <section id="tab-gantt" class="tab-pane">
+      <div class="card b-cyan mb-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div>
+            <h2 class="text-lg font-black t-cyan">📊 <span data-i18n="ganttTitle">इंटरॲक्टिव्ह गॅन्ट चार्ट (Live CPM/PERT Synced)</span></h2>
+            <p class="text-xs t-muted" data-i18n="ganttSub">लाल बॉर्डर = Critical Path | ◆ = Milestone | पिवळी रेषा = सध्याचा दिवस</p>
+          </div>
+          <div class="flex items-center gap-3 card-inner" style="padding:8px 14px;border-color:rgba(255,184,0,0.45);">
+            <span class="text-sm font-bold t-amber">Day: <span id="ganttDayLabel">12</span></span>
+            <input type="range" id="ganttDaySlider" min="0" max="150" value="12" oninput="setCurrentDay(this.value)" style="width:140px;" />
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 mb-3" id="ganttFilters"></div>
+        <div class="swipe-hint">← Swipe horizontally to explore Gantt timeline →</div>
+        <div class="gantt-wrap touch-scroll"><div id="ganttChartBody" class="gantt-table"></div></div>
+        <div id="ganttTooltipBox" class="card-inner mt-3">
+          <span class="text-sm t-muted" data-i18n="ganttClickHint">तपशील व नेमलेले सदस्य पाहण्यासाठी कोणत्याही गॅन्ट बारवर क्लिक करा.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: CPM / PERT LAB ==================== -->
+    <section id="tab-cpm" class="tab-pane">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div>
+          <h2 class="text-lg font-black t-violet">⚡ <span data-i18n="cpmTitle">CPM / PERT नेटवर्क व सिम्युलेशन लॅब</span></h2>
+          <p class="text-xs t-muted" data-i18n="cpmSub">येथील बदल आपोआप गॅन्ट चार्ट व डॅशबोर्डवर अपडेट होतात.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button class="btn btn-sm btn-emerald" onclick="applyScenario('base')">🟢 Normal Plan (~120d)</button>
+          <button class="btn btn-sm btn-amber" onclick="applyScenario('builder')">🟡 Builder Delay (+20d)</button>
+          <button class="btn btn-sm btn-cyan" onclick="applyScenario('fast')">⚡ Fast-Track (-15d)</button>
+          <button class="btn btn-sm btn-pink" onclick="applyScenario('tech')">🔴 Borewell/Tech (+15d)</button>
+        </div>
+      </div>
+
+      <div class="grid g-4 mb-4">
+        <div class="card b-pink"><div class="text-xs t-dim">Total Est. Days</div><div class="text-xl font-black t-pink"><span id="cpmTot">120</span>d</div></div>
+        <div class="card b-violet"><div class="text-xs t-dim">Std Dev (σ)</div><div class="text-xl font-black t-violet">±<span id="cpmSig">6.0</span>d</div></div>
+        <div class="card b-cyan"><div class="text-xs t-dim">Critical Nodes</div><div class="text-xl font-black t-cyan" id="cpmCritCnt">8</div></div>
+        <div class="card b-emerald"><div class="text-xs t-dim">Max Parallel Float</div><div class="text-xl font-black t-emerald"><span id="cpmFloat">20</span>d</div></div>
+      </div>
+      <div class="card mb-4 touch-scroll">
+        <div class="swipe-hint">← Swipe horizontally to view CPM network →</div>
+        <svg id="cpmSvg" viewBox="0 0 1080 395" style="width:100%;min-width:840px;height:auto;"></svg>
+        <div id="cpmNodeInfo" class="card-inner mt-3"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="font-bold text-base mb-3">🎛️ Live PERT Sliders: T_E = (O + 4M + P) / 6</h3>
+        <div id="pertSliders" class="grid g-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: FINANCE, BOREWELL & DOC VAULT ==================== -->
+    <section id="tab-finance" class="tab-pane">
+      <div class="grid g-2 mb-4">
+        <div class="card b-emerald">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-lg font-black t-emerald">🧮 <span data-i18n="finTitle">बिल्डर निधी पडताळणी (FY 25-26 & 26-27)</span></h2>
+            <span id="reconStatus" class="tag"></span>
+          </div>
+          <div class="grid g-2 mb-3">
+            <div><label class="text-xs t-muted">Opening Balance (₹)</label><input type="number" id="fOpen" class="w-full mt-2" oninput="updateFin()" /></div>
+            <div><label class="text-xs t-muted">Maintenance Collected (₹)</label><input type="number" id="fMaint" class="w-full mt-2" oninput="updateFin()" /></div>
+            <div><label class="text-xs t-muted">Unsold Flats Builder Share (₹)</label><input type="number" id="fUnsold" class="w-full mt-2" oninput="updateFin()" /></div>
+            <div><label class="text-xs t-muted">Corpus / Advance & Interest (₹)</label><input type="number" id="fInt" class="w-full mt-2" oninput="updateFin()" /></div>
+            <div><label class="text-xs t-muted">Total Verified Expenses (₹)</label><input type="number" id="fExp" class="w-full mt-2" oninput="updateFin()" /></div>
+            <div><label class="text-xs t-emerald font-bold">Actual Bank Balance (₹)</label><input type="number" id="fBank" class="w-full mt-2" oninput="updateFin()" /></div>
+          </div>
+          <div class="card-inner">
+            <div class="flex justify-between text-sm"><span>Expected Closing:</span><b id="fExpClose" class="t-cyan">₹0</b></div>
+            <div class="flex justify-between text-sm mt-2"><span>Actual Bank Balance:</span><b id="fActBank" class="t-emerald">₹0</b></div>
+            <div class="flex justify-between text-sm mt-2"><span>Surplus / Shortfall:</span><b id="fVar">₹0</b></div>
+          </div>
+        </div>
+
+        <div class="card b-amber">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-lg font-black t-amber">💧 <span data-i18n="bwTitle">स्वतंत्र बोअरवेल प्रकल्प (Separate Account)</span></h2>
+            <span class="tag tag-TECH">TECH</span>
+          </div>
+          <p class="text-sm t-muted mb-3" data-i18n="bwWarn">बोअरवेलचा पैसा नियमित मेंटेनन्स किंवा कॉर्पस फंडमध्ये कधीही मिसळू नका!</p>
+          <div class="grid g-2 mb-3">
+            <div><label class="text-xs t-muted">Approved Budget (₹)</label><input type="number" id="bwBudget" class="w-full mt-2" oninput="updateBorewell()" /></div>
+            <div><label class="text-xs t-muted">Collected from Members (₹)</label><input type="number" id="bwColl" class="w-full mt-2" oninput="updateBorewell()" /></div>
+            <div><label class="text-xs t-muted">Actual Spent (₹)</label><input type="number" id="bwSpent" class="w-full mt-2" oninput="updateBorewell()" /></div>
+            <div>
+              <label class="text-xs t-muted">Water Yield / Quality Report</label>
+              <select id="bwLab" class="w-full mt-2" onchange="updateBorewell()">
+                <option value="Pending">Pending / बाकी</option>
+                <option value="Potable & Passed">Potable & Passed / यशस्वी</option>
+                <option value="Needs Treatment">Needs Treatment</option>
+              </select>
+            </div>
+          </div>
+          <div id="bwSummary" class="card-inner text-sm"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="font-black text-base t-cyan">📁 <span data-i18n="docTitle">16 प्रमुख कागदपत्रे तपासणी यादी (Master Document Vault)</span></h3>
+          <div id="docFilters" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div id="docGrid" class="grid g-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: TIPS, TRICKS & TRAPS ==================== -->
+    <section id="tab-tips" class="tab-pane">
+      <div class="card b-violet mb-4">
+        <h2 class="text-lg font-black t-violet mb-2">💡 <span data-i18n="tipsTitle">टिप्स, स्मार्ट युक्त्या आणि धोकादायक सापळे (Survival Guide)</span></h2>
+        <p class="text-sm t-muted mb-3" data-i18n="tipsSub">नवख्या सोसायटी कमिटीसाठी महाराष्ट्रातील अनुभवावर आधारित 15 सुवर्ण नियम.</p>
+        <div class="flex flex-wrap gap-2 mb-2" id="tipsTypeFilters"></div>
+        <div class="flex flex-wrap gap-2" id="tipsTagFilters"></div>
+      </div>
+      <div id="tipsGrid" class="grid g-3"></div>
+    </section>
+
+    <!-- ==================== TAB 7: TEAM & MULTI-MEMBER DELEGATION (SEPARATE MENU) ==================== -->
+    <section id="tab-team" class="tab-pane">
+      <!-- Exact 15-Member Management Committee Roster -->
+      <div class="card b-cyan mb-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-lg font-black t-cyan">👥 <span data-i18n="teamTitle">निर्माण ऑरा सोसायटी व्यवस्थापन समिती (15 सदस्य)</span></h2>
+            <p class="text-sm t-muted" data-i18n="teamSub">अध्यक्ष, सचिव, खजिनदार, 10 समिती सदस्य व 2 Co-opt सदस्य — प्रत्येकाकडील कामांची संख्या पहा.</p>
+          </div>
+          <span class="tag tag-GOV">15 MEMBERS</span>
+        </div>
+        <div id="committeeGrid" class="grid g-3"></div>
+      </div>
+
+      <!-- Task Assignment Matrix + WhatsApp Delegation Generator -->
+      <div class="grid g-2">
+        <div class="card b-violet">
+          <h3 class="text-lg font-black t-violet mb-2">📋 <span data-i18n="matrixTitle">कार्यवाटप मॅट्रिक्स (Multi-Member Task Assignment)</span></h3>
+          <p class="text-xs t-muted mb-3" data-i18n="matrixSub">एकाच कामासाठी 2, 3 किंवा अधिक सदस्य नेमण्यासाठी "+ सदस्य जोडा" वर क्लिक करा (Admin आवश्यक).</p>
+          <div id="assignmentMatrix" class="grid" style="gap:10px;max-height:460px;overflow-y:auto;padding-right:4px;"></div>
+        </div>
+
+        <div class="card b-emerald">
+          <h3 class="text-lg font-black t-emerald mb-3">📲 <span data-i18n="waTitle">1-क्लिक व्हॉट्सॲप कार्यवाटप संदेश जनरेटर</span></h3>
+          <div class="grid g-2 mb-2">
+            <div>
+              <label class="text-xs t-muted">Select Task / टप्पा निवडा:</label>
+              <select id="waTaskSel" class="w-full mt-2" onchange="renderWA()"></select>
+            </div>
+            <div>
+              <label class="text-xs t-muted">Target Date / अंतिम तारीख:</label>
+              <input type="date" id="waDate" value="2026-12-30" class="w-full mt-2" onchange="renderWA()" />
+            </div>
+          </div>
+          <label class="text-xs t-muted">Message Preview (Auto-includes all assigned committee members):</label>
+          <textarea id="waText" rows="9" class="w-full mt-2 mb-3"></textarea>
+          <div class="flex flex-wrap gap-2">
+            <button class="btn btn-emerald" onclick="copyWA()">📋 <span data-i18n="copy">कॉपी करा</span></button>
+            <button class="btn btn-cyan" onclick="openWhatsApp()">💬 Open WhatsApp</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 8: MAHARASHTRA LAWS & RULES (SEPARATE MENU) ==================== -->
+    <section id="tab-laws" class="tab-pane">
+      <div class="card b-amber mb-4">
+        <h2 class="text-xl font-black t-amber mb-2">⚖️ <span data-i18n="lawsTitle">महाराष्ट्र स्थानिक कायदे, 2026 नियम व बिल्डर हँडओव्हर मार्गदर्शिका</span></h2>
+        <p class="text-base t-muted" data-i18n="lawsSub">सोसायटी स्थापना, आर्थिक पारदर्शकता आणि बिल्डरकडून हक्क मिळवण्यासाठी आवश्यक असलेल्या कायद्यांचे सोप्या मराठी व इंग्रजीत सविस्तर विश्लेषण.</p>
+      </div>
+
+      <div id="lawsAccordionContainer"></div>
+
+      <!-- Practical Do's & Don'ts when talking to Builder -->
+      <div class="grid g-2 mt-4">
+        <div class="card b-emerald">
+          <h3 class="font-black text-lg t-emerald mb-3">✅ <span data-i18n="dosTitle">बिल्डरशी बोलताना काय करावे (Do's)</span></h3>
+          <ul style="padding-left:20px;line-height:1.8;" class="text-sm t-muted">
+            <li>प्रत्येक मागणी <b>लेखी स्वरूपात (ई-मेल / अधिकृत पत्र)</b> करा आणि पोचपावती (Acknowledgement) ठेवा.</li>
+            <li><b>FY 2025-26</b> व <b>FY 2026-27</b> चे स्वतंत्र महिनानिहाय हिशोब, फ्लॅटनिहाय लेजर व बँक स्टेटमेंट मागा.</li>
+            <li><b>Unsold Flats</b> साठी बिल्डरचा मेंटेनन्स वाटा आणि बँक व्याज यांचा स्वतंत्र तपशील विचारा.</li>
+            <li>हिशोब तपासणीसाठी स्वतंत्र <b>CA</b> आणि इमारत तपासणीसाठी स्वतंत्र <b>Architect</b> नेमा.</li>
+            <li>हँडओव्हर घेताना मिळालेली व प्रलंबित कागदपत्रे नोंदवूनच <b>Provisional Receipt</b> द्या.</li>
+          </ul>
+        </div>
+        <div class="card b-pink">
+          <h3 class="font-black text-lg t-pink mb-3">⛔ <span data-i18n="dontsTitle">बिल्डरशी बोलताना काय टाळावे (Don'ts)</span></h3>
+          <ul style="padding-left:20px;line-height:1.8;" class="text-sm t-muted">
+            <li><b>"सर्व समाधानकारक मिळाले"</b> अशा Blanket Waiver पत्रावर कधीही सही करू नका.</li>
+            <li>तोंडी आश्वासनांवर किंवा फक्त <b>सारांश Excel शीटवर</b> विश्वास ठेवू नका.</li>
+            <li><b>MAOA Declaration</b> तपासल्याशिवाय थेट CHS नोंदणी अर्ज दाखल करू नका.</li>
+            <li><b>मेंटेनन्स, कॉर्पस फंड आणि बोअरवेलचा पैसा</b> एकाच खात्यात एकत्र मिसळू नका.</li>
+            <li>सोसायटी नोंदणी म्हणजे जमिनीची मालकी (Conveyance) मिळाली असा गैरसमज ठेवू नका.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Statutory Audit & Registers Checklist -->
+      <div class="card b-cyan mt-4">
+        <h3 class="font-black text-lg t-cyan mb-2">📑 <span data-i18n="statAuditTitle">भविष्यकालीन ऑडिटसाठी अनिवार्य रजिस्टर्स (Statutory Audit Checklist)</span></h3>
+        <div class="grid g-3 text-sm t-muted">
+          <div class="card-inner"><b class="t-cyan">1. Form I & Form J Register</b><div class="mt-2">सर्व सभासदांचे नाव, फ्लॅट क्रमांक, प्रवेश फी व शेअर तपशील नोंदवण्यासाठी अनिवार्य.</div></div>
+          <div class="card-inner"><b class="t-emerald">2. Minutes Book & Resolution Register</b><div class="mt-2">कमिटी व सर्वसाधारण सभेचे स्वाक्षरीयुक्त इतिवृत्त (ऑडिटमध्ये प्रथम तपासले जाते).</div></div>
+          <div class="card-inner"><b class="t-amber">3. CA Verified Opening Balance</b><div class="mt-2">बिल्डरकडून मिळालेल्या शिल्लक रकमेचे स्वतंत्र CA प्रमाणपत्र व बँक जुळवणी.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <footer style="text-align:center;margin-top:28px;padding:12px 0 4px;border-top:1px solid rgba(0,240,255,0.14);">
+      <span class="t-dim" style="font-size:0.78rem;font-weight:700;letter-spacing:0.3px;">created by Sanjay Khatri</span>
+    </footer>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MOBILE BOTTOM NAVIGATION BAR & MORE DRAWER (< 768px)      -->
+  <!-- ========================================================= -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+    <button id="mnav-dashboard" class="m-nav-btn active" onclick="switchTab('dashboard')"><span class="ic">🏠</span><span>Home</span></button>
+    <button id="mnav-roadmap" class="m-nav-btn" onclick="switchTab('roadmap')"><span class="ic">➡️</span><span>Roadmap</span></button>
+    <button id="mnav-gantt" class="m-nav-btn" onclick="switchTab('gantt')"><span class="ic">📊</span><span>Gantt</span></button>
+    <button id="mnav-finance" class="m-nav-btn" onclick="switchTab('finance')"><span class="ic">💰</span><span>Finance</span></button>
+    <button id="mnav-team" class="m-nav-btn" onclick="switchTab('team')"><span class="ic">👥</span><span>Team</span></button>
+    <button id="mnav-more" class="m-nav-btn" onclick="openMoreDrawer()"><span class="ic">⋯</span><span>More</span></button>
+  </nav>
+
+  <div id="moreDrawerModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="font-black text-lg t-cyan">📌 More Menus & Tools</h3>
+        <button class="btn btn-sm" onclick="closeModal('moreDrawerModal')">✕</button>
+      </div>
+      <div class="grid g-2">
+        <button class="btn btn-violet" onclick="closeModal('moreDrawerModal');switchTab('cpm')">⚡ CPM / PERT Lab</button>
+        <button class="btn btn-amber" onclick="closeModal('moreDrawerModal');switchTab('tips')">💡 Tips & Traps (15)</button>
+        <button class="btn btn-cyan" onclick="closeModal('moreDrawerModal');switchTab('laws')">⚖️ Laws & Rules</button>
+        <button class="btn btn-emerald" onclick="closeModal('moreDrawerModal');openGlossary()">❓ Glossary</button>
+        <button class="btn" onclick="closeModal('moreDrawerModal');openAuthModal()">🔐 Admin Login / Audit</button>
+        <button class="btn btn-emerald" onclick="closeModal('moreDrawerModal');printAuditReport()">🖨️ Print Audit Report</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- GLOSSARY MODAL                                            -->
+  <!-- ========================================================= -->
+  <div id="glossaryModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="font-black text-lg t-amber">❓ <span data-i18n="glossary">सोपा शब्दकोश (Glossary)</span></h3>
+        <button class="btn btn-sm" onclick="closeModal('glossaryModal')">✕</button>
+      </div>
+      <div id="glossaryBody" class="grid" style="gap:10px;"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MULTI-MEMBER TASK ASSIGNMENT MODAL                        -->
+  <!-- ========================================================= -->
+  <div id="assignModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="flex justify-between items-center mb-3">
+        <div>
+          <h3 class="font-black text-lg t-violet">👥 सदस्य नेमा (Assign Committee Members)</h3>
+          <div id="assignModalTitle" class="text-xs t-cyan font-bold mt-2"></div>
+        </div>
+        <button class="btn btn-sm" onclick="closeModal('assignModal')">✕</button>
+      </div>
+      <div id="assignCheckboxList" class="grid g-2 mb-4" style="max-height:52vh;overflow-y:auto;"></div>
+      <div class="flex justify-between gap-2">
+        <button class="btn" onclick="closeModal('assignModal')">Cancel</button>
+        <button class="btn btn-emerald" onclick="saveTaskAssignees()">✅ Save Assigned Members</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 5-ADMIN SECURITY & AUDIT LOG MODAL                        -->
+  <!-- ========================================================= -->
+  <div id="authModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="font-black text-lg t-cyan">🔐 Admin Login & Security Control (5 Admins)</h3>
+        <button class="btn btn-sm" onclick="closeModal('authModal')">✕</button>
+      </div>
+
+      <div class="card-inner mb-3 text-xs t-muted" style="border-color:rgba(0,240,255,0.3);">
+        🛡️ <b>SHA-256 Offline Security:</b> Passwords are salted & hashed (Web Crypto SHA-256 with automatic offline <code>file://</code> fallback). 5 failed attempts = 30s lockout. Auto-locks after 15 min inactivity.
+      </div>
+
+      <!-- Login Form -->
+      <div id="authLoginView">
+        <div class="grid gap-3 mb-3">
+          <div>
+            <label class="text-xs t-muted">Select Admin Account (1–5):</label>
+            <select id="loginAdminSelect" class="w-full mt-2"></select>
+          </div>
+          <div>
+            <label class="text-xs t-muted">Password / PIN:</label>
+            <input type="password" id="loginPassInput" class="w-full mt-2" placeholder="Enter password..." onkeydown="if(event.key==='Enter') attemptLogin()" />
+          </div>
+        </div>
+        <div id="loginErrorMsg" class="text-sm t-pink font-bold mb-2"></div>
+        <button class="btn btn-cyan w-full mb-3" onclick="attemptLogin()">🔓 Unlock Admin Edit Mode</button>
+
+        <details class="card-inner text-xs">
+          <summary class="font-bold t-amber" style="cursor:pointer;">🔑 Default Admin Credentials (Change after first login!)</summary>
+          <div class="mt-2 t-muted" style="line-height:1.8;">
+            • <b>chairman</b> (श्री विवेक शिंदे — Super Admin): <code>Aura@2026</code><br/>
+            • <b>secretary</b> (श्री जयचंद देसाई — सचिव): <code>Sec@2026</code><br/>
+            • <b>treasurer</b> (श्री नागनाथ दिंडूरे — खजिनदार): <code>Tres@2026</code><br/>
+            • <b>legal</b> (श्री कुमार कोंडे — कायदा प्रमुख): <code>Legal@2026</code><br/>
+            • <b>tech</b> (श्री सचिन झेंडे — तांत्रिक प्रमुख): <code>Tech@2026</code>
+          </div>
+        </details>
+      </div>
+
+      <!-- Logged-in Admin Panel -->
+      <div id="authPanelView" style="display:none;">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 card-inner">
+          <div>
+            <div class="text-sm t-emerald font-bold">🔓 Active Admin: <span id="activeAdminLabel"></span></div>
+            <div class="text-xs t-dim">Full edit rights enabled • Auto-locks in 15 min</div>
+          </div>
+          <button class="btn btn-sm btn-pink" onclick="logoutAdmin()">🔒 Lock / Logout</button>
+        </div>
+
+        <div id="superAdminSection" style="display:none;" class="mb-3">
+          <h4 class="font-bold text-sm t-amber mb-2">👑 Manage 5 Admin Slots (Chairman Super Admin)</h4>
+          <div id="adminSlotsList" class="grid" style="gap:10px;"></div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 mb-3">
+          <button class="btn btn-sm btn-cyan" onclick="exportBackup()">💾 Export JSON Backup</button>
+          <label class="btn btn-sm btn-emerald" style="cursor:pointer;">📂 Import JSON <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" /></label>
+        </div>
+
+        <h4 class="font-bold text-sm t-cyan mb-2">📜 Timestamped Audit Log</h4>
+        <div id="auditLogList" class="card-inner text-xs" style="max-height:160px;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT ENGINE                                         -->
+  <!-- ========================================================= -->
+  <script>
+    const STORAGE_KEY = 'nirman_aura_pro_v30';
+    const SALT = 'NIRMAN_AURA_CHS_PUNE_2026_V3_#77';
+
+    let currentLang = 'mr';
+    let currentTab = 'dashboard';
+    let activeAdmin = null;
+    let failedAttempts = 0;
+    let lockoutUntil = 0;
+    let inactivityTimer = null;
+    let spotlightIdx = 0;
+    let roadmapTagFilter = 'ALL';
+    let ganttTagFilter = 'ALL';
+    let docTagFilter = 'ALL';
+    let tipsTypeFilter = 'ALL';
+    let tipsTagFilter = 'ALL';
+    let selectedCpmId = 'S5';
+    let editingAssignTaskId = null;
+
+    /* ===========================================================
+       1. SHA-256 HASH WITH OFFLINE file:// FALLBACK
+       =========================================================== */
+    function fallbackHash(str) {
+      let h1 = 0xdeadbeef ^ str.length, h2 = 0x41c6ce57 ^ str.length;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return 'fb_' + (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+    }
+
+    async function hashPassword(pass) {
+      const salted = SALT + pass;
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(salted));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (e) {}
+      return fallbackHash(salted);
+    }
+
+    /* ===========================================================
+       2. EXACT 15-MEMBER NIRMAN AURA COMMITTEE
+       =========================================================== */
+    const COMMITTEE_MEMBERS = [
+      { id: 'M1', mr: 'श्री विवेक शिंदे', en: 'Shri Vivek Shinde', roleMr: 'अध्यक्ष', roleEn: 'Chairman', group: 'Office Bearer' },
+      { id: 'M2', mr: 'श्री जयचंद देसाई', en: 'Shri Jaichand Desai', roleMr: 'सचिव', roleEn: 'Secretary', group: 'Office Bearer' },
+      { id: 'M3', mr: 'श्री नागनाथ दिंडूरे', en: 'Shri Nagnath Dindure', roleMr: 'खजिनदार', roleEn: 'Treasurer', group: 'Office Bearer' },
+      { id: 'M4', mr: 'श्री कुमार कोंडे', en: 'Shri Kumar Konde', roleMr: 'समिती सदस्य', roleEn: 'Committee Member', group: 'Committee' },
+      { id: 'M5', mr: 'श्री सचिन झेंडे', en: 'Shri Sachin Zende', roleMr: 'समिती सदस्य', roleEn: 'Committee Member', group: 'Committee' },
+      { id: 'M6', mr: 'श्री स्वप्निल येरुळे', en: 'Shri Swapnil Yerule', roleMr: 'समिती सदस्य', roleEn: 'Committee Member', group: 'Committee' },
+      { id: 'M7', mr: 'श्री सुधीर कदम', en: 'Shri Sudhir Kadam', roleMr: 'समिती सदस्य', roleEn: 'Committee Member', group: 'Committee' },
+      { id: 'M8', mr: 'श्री चेतन पाटील', en: 'Shri Chetan Patil', roleMr: 'समिती सदस्य', roleEn: 'Committee Member', group: 'Committee' },
+      { id: 'M9', mr: 'श्री रोहित पेडणेकर', en: 'Shri Rohit Pednekar', roleMr: 'समिती सदस्य', roleEn: 'Committee Member', group: 'Committee' },
+      { id: 'M10', mr: 'श्री विठ्ठल वीर', en: 'Shri Vitthal Veer', roleMr: 'समिती सदस्य', roleEn: 'Committee Member', group: 'Committee' },
+      { id: 'M11', mr: 'श्री मनोज पाटील', en: 'Shri Manoj Patil', roleMr: 'समिती सदस्य', roleEn: 'Committee Member', group: 'Committee' },
+      { id: 'M12', mr: 'सौ. प्रिया पाटील', en: 'Smt. Priya Patil', roleMr: 'समिती सदस्य', roleEn: 'Committee Member', group: 'Committee' },
+      { id: 'M13', mr: 'सौ. अन्नपूर्णा चासकर', en: 'Smt. Annapurna Chaskar', roleMr: 'समिती सदस्य', roleEn: 'Committee Member', group: 'Committee' },
+      { id: 'M14', mr: 'श्री शंतनू दाभोळे', en: 'Shri Shantanu Dabhole', roleMr: 'Co-opt सदस्य', roleEn: 'Co-opt Member', group: 'Co-opt' },
+      { id: 'M15', mr: 'श्री सत्यजित शिंदे', en: 'Shri Satyajit Shinde', roleMr: 'Co-opt सदस्य', roleEn: 'Co-opt Member', group: 'Co-opt' }
+    ];
+
+    function getMemberLabel(id) {
+      const m = COMMITTEE_MEMBERS.find(x => x.id === id);
+      if (!m) return id;
+      if (currentLang === 'mr') return m.mr;
+      if (currentLang === 'en') return m.en;
+      return `${m.mr} (${m.en})`;
+    }
+
+    /* ===========================================================
+       3. I18N DICTIONARY
+       =========================================================== */
+    const I18N = {
+      appTitle: { mr: 'निर्माण ऑरा — स्थापना व बिल्डर हँडओव्हर कमांड सेंटर', en: 'Nirman Aura — Formation & Builder Handover Command Centre' },
+      appSub: { mr: 'पुणे, महाराष्ट्र • 15 सदस्य व्यवस्थापन समिती • 🛡️ Audit Ready', en: 'Pune, Maharashtra • 15-Member Management Committee • 🛡️ Audit Ready' },
+      voice: { mr: 'ऐका', en: 'Voice' },
+      glossary: { mr: 'शब्दकोश', en: 'Glossary' },
+      tDash: { mr: 'डॅशबोर्ड', en: 'Dashboard' },
+      tRoad: { mr: 'रोडमॅप', en: 'Roadmap' },
+      tGantt: { mr: 'गॅन्ट चार्ट', en: 'Gantt Chart' },
+      tCpm: { mr: 'CPM / PERT', en: 'CPM / PERT' },
+      tFin: { mr: 'हिशोब व कागदपत्रे', en: 'Finance & Vault' },
+      tTips: { mr: 'टिप्स व ट्रॅप्स', en: 'Tips & Traps' },
+      tTeam: { mr: 'समिती व कार्यवाटप', en: 'Team & Tasks' },
+      tLaws: { mr: 'कायदे व नियम', en: 'Laws & Rules' },
+      whatNow: { mr: 'आता काय करायचे? (अध्यक्षांसाठी पुढचे महत्त्वाचे पाऊल)', en: 'What To Do Now? (Chairman Priority Action)' },
+      activeSeq: { mr: 'सक्रिय क्रमवार टप्पा (Sequential):', en: 'Active Sequential Step:' },
+      activePar: { mr: 'समांतर सुरू ठेवायची कामे (Parallel):', en: 'Active Parallel Tracks:' },
+      jumpStep: { mr: 'या टप्प्यावर जा', en: 'Jump to Step' },
+      markDone: { mr: 'पूर्ण झाले', en: 'Mark Done' },
+      openGantt: { mr: 'गॅन्ट चार्ट पहा', en: 'Open Gantt' },
+      kpiProg: { mr: 'एकूण प्रगती', en: 'Overall Progress' },
+      kpiDays: { mr: 'प्रकल्प दिवस / क्रिटिकल पाथ', en: 'Current Day / Critical Path' },
+      kpiDaysSub: { mr: 'CPM/PERT व Gantt सिंक', en: 'Synced with CPM/PERT & Gantt' },
+      kpiDocs: { mr: 'पडताळलेली कागदपत्रे', en: 'Verified Documents' },
+      kpiDocsSub: { mr: 'बिल्डर व कायदेशीर फाईल्स', en: 'Legal, Accounts & Tech' },
+      kpiCrit: { mr: 'क्रिटिकल / बाकी कामे', en: 'Critical / Pending' },
+      kpiCritSub: { mr: 'तात्काळ लक्ष देणे आवश्यक', en: 'Immediate focus needed' },
+      chartStatus: { mr: 'कामांची स्थिती (Task Status)', en: 'Task Status Distribution' },
+      chartPhase: { mr: 'टप्प्यानुसार प्रगती (Phase Progress)', en: 'Phase Progress' },
+      legalHelper: { mr: 'कायदेशीर मार्ग निवडा (Gate-1 Decision Helper)', en: 'Legal Route Decision Helper (Gate-1)' },
+      lh1: { mr: '1. नोंदणी प्रमाणपत्र?', en: '1. Registration Cert?' },
+      lh2: { mr: '2. बिल्डिंग A व B लेआउट?', en: '2. Bldg A/B Layout?' },
+      lh3: { mr: '3. MAOA Declaration?', en: '3. MAOA Declaration?' },
+      spotlightTitle: { mr: 'आजची खास टीप / युक्ती / सापळा', en: 'Tip / Trick / Trap Spotlight' },
+      nextTip: { mr: 'पुढील', en: 'Next' },
+      arrowFlowTitle: { mr: 'क्रमवार बाण प्रवाह (Sequential Arrow Flow) व समांतर ट्रॅक्स', en: 'Sequential Arrow Flow & Parallel Swimlanes' },
+      arrowHint: { mr: 'कोणत्याही बॉक्सवर क्लिक करा आणि खालील कार्डवर जा', en: 'Click any node to jump & highlight its card' },
+      ganttTitle: { mr: 'इंटरॲक्टिव्ह गॅन्ट चार्ट (Live CPM/PERT Synced)', en: 'Interactive Gantt Chart (Live CPM/PERT Synced)' },
+      ganttSub: { mr: 'लाल बॉर्डर = Critical Path | ◆ = Milestone | पिवळी रेषा = सध्याचा दिवस', en: 'Red Glow = Critical Path | ◆ = Milestone | Amber Line = Current Day' },
+      ganttClickHint: { mr: 'तपशील व नेमलेले सदस्य पाहण्यासाठी कोणत्याही गॅन्ट बारवर क्लिक करा.', en: 'Click or hover any Gantt bar to inspect ES, EF, Slack & Assigned Members.' },
+      cpmTitle: { mr: 'CPM / PERT नेटवर्क व सिम्युलेशन लॅब', en: 'Dynamic CPM / PERT Simulation Lab' },
+      cpmSub: { mr: 'येथील बदल आपोआप गॅन्ट चार्ट व डॅशबोर्डवर अपडेट होतात.', en: 'Changes here sync automatically with Gantt Chart & Dashboard.' },
+      finTitle: { mr: 'बिल्डर निधी पडताळणी (FY 25-26 & 26-27)', en: 'Builder Fund Reconciliation (FY 25-26 & 26-27)' },
+      bwTitle: { mr: 'स्वतंत्र बोअरवेल प्रकल्प (Separate Account)', en: 'Separate Borewell Project Tracker' },
+      bwWarn: { mr: 'बोअरवेलचा पैसा नियमित मेंटेनन्स किंवा कॉर्पस फंडमध्ये कधीही मिसळू नका!', en: 'Never mix Borewell funds with regular Maintenance or Corpus!' },
+      docTitle: { mr: '16 प्रमुख कागदपत्रे तपासणी यादी (Master Document Vault)', en: '16-Item Master Document Vault' },
+      tipsTitle: { mr: 'टिप्स, स्मार्ट युक्त्या आणि धोकादायक सापळे (Survival Guide)', en: 'Tips, Smart Tricks & Dangerous Traps Survival Guide' },
+      tipsSub: { mr: 'नवख्या सोसायटी कमिटीसाठी महाराष्ट्रातील अनुभवावर आधारित 15 सुवर्ण नियम.', en: '15 Maharashtra-specific survival rules for beginner housing society committees.' },
+      teamTitle: { mr: 'निर्माण ऑरा सोसायटी व्यवस्थापन समिती (15 सदस्य)', en: 'Nirman Aura Society Management Committee (15 Members)' },
+      teamSub: { mr: 'अध्यक्ष, सचिव, खजिनदार, 10 समिती सदस्य व 2 Co-opt सदस्य — प्रत्येकाकडील कामांची संख्या पहा.', en: 'Chairman, Secretary, Treasurer, 10 Committee Members & 2 Co-opt Members with live workload.' },
+      matrixTitle: { mr: 'कार्यवाटप मॅट्रिक्स (Multi-Member Task Assignment)', en: 'Multi-Member Task Assignment Matrix' },
+      matrixSub: { mr: 'एकाच कामासाठी 2, 3 किंवा अधिक सदस्य नेमण्यासाठी "+ सदस्य जोडा" वर क्लिक करा (Admin आवश्यक).', en: 'Click "+ Assign Members" to assign 2, 3, or more committee members to any task.' },
+      waTitle: { mr: '1-क्लिक व्हॉट्सॲप कार्यवाटप संदेश जनरेटर', en: '1-Click WhatsApp Delegation Generator' },
+      copy: { mr: 'कॉपी करा', en: 'Copy' },
+      lawsTitle: { mr: 'महाराष्ट्र स्थानिक कायदे, 2026 नियम व बिल्डर हँडओव्हर मार्गदर्शिका', en: 'Maharashtra Laws, 2026 Rules & Builder Handover Guide' },
+      lawsSub: { mr: 'सोसायटी स्थापना, आर्थिक पारदर्शकता आणि बिल्डरकडून हक्क मिळवण्यासाठी आवश्यक असलेल्या कायद्यांचे सोप्या मराठी व इंग्रजीत सविस्तर विश्लेषण.', en: 'Detailed plain-language legal reference for society formation, financial transparency, and builder handover.' },
+      dosTitle: { mr: 'बिल्डरशी बोलताना काय करावे (Do\'s)', en: 'Do\'s When Dealing With Builder' },
+      dontsTitle: { mr: 'बिल्डरशी बोलताना काय टाळावे (Don\'ts)', en: 'Don\'ts When Dealing With Builder' }
+    };
+
+    function t(obj) {
+      if (!obj) return '';
+      if (typeof obj === 'string') return obj;
+      if (currentLang === 'mr') return obj.mr || obj.en;
+      if (currentLang === 'en') return obj.en || obj.mr;
+      return `${obj.mr} / ${obj.en}`;
+    }
+
+    function applyI18n() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (I18N[k]) el.textContent = t(I18N[k]);
+      });
+    }
+
+    /* ===========================================================
+       4. DEFAULT STATE (MULTI-MEMBER ASSIGNEES & 5 ADMINS)
+       =========================================================== */
+    const DEFAULT_STATE = {
+      currentDay: 12,
+      legal: { reg: 'no', layout: 'unknown', decl: 'unknown' },
+      admins: [
+        { id: 1, key: 'chairman', role: 'अध्यक्ष (Super Admin)', name: 'श्री विवेक शिंदे', enabled: true, isSuper: true, hash: '' },
+        { id: 2, key: 'secretary', role: 'सचिव (Secretary)', name: 'श्री जयचंद देसाई', enabled: true, isSuper: false, hash: '' },
+        { id: 3, key: 'treasurer', role: 'खजिनदार (Treasurer)', name: 'श्री नागनाथ दिंडूरे', enabled: true, isSuper: false, hash: '' },
+        { id: 4, key: 'legal', role: 'कायदा/कागदपत्रे प्रमुख (Legal)', name: 'श्री कुमार कोंडे', enabled: true, isSuper: false, hash: '' },
+        { id: 5, key: 'tech', role: 'तांत्रिक/हँडओव्हर प्रमुख (Tech)', name: 'श्री सचिन झेंडे', enabled: true, isSuper: false, hash: '' }
+      ],
+      auditLog: [
+        { ts: '2026-12-20 17:00', actor: 'System', action: 'Initialized Nirman Aura Pro v3.0 with 15-Member Committee' }
+      ],
+      tasks: [
+        {
+          id: 'S0', track: 'SEQ', tags: ['SEQ', 'GOV'], deps: [], o: 4, m: 7, p: 10, status: 'completed', assignees: ['M1', 'M2', 'M3'],
+          title: { mr: 'वर्किंग टीम व जबाबदाऱ्या निश्चित करा', en: 'Form Working Team & Roles' },
+          desc: { mr: 'प्रोजेक्ट, कायदेशीर, आर्थिक, तांत्रिक व नोंदींसाठी समन्वयक नेमा व कमिटी ठराव मंजूर करा.', en: 'Appoint coordinators for Legal, Finance, Tech & Records via committee resolution.' },
+          sub: [{ mr: 'समिती कार्यवाटप निश्चित करा', en: 'Finalize committee delegation', done: true }, { mr: 'कमिटी ठराव मंजूर करा', en: 'Pass committee resolution', done: true }],
+          callout: { type: 'TIP', mr: '💡 टीप: प्रत्येक कामासाठी 2–3 सदस्यांची उपसमिती नेमल्यास काम जलद व पारदर्शक होते.', en: '💡 Tip: Assign 2–3 members per task so work never stalls if one person is busy.' }
+        },
+        {
+          id: 'S1', track: 'SEQ', tags: ['SEQ', 'LEGAL', 'GATE-1', 'CRITICAL'], deps: ['S0'], o: 6, m: 10, p: 18, status: 'inprogress', assignees: ['M1', 'M4', 'M14'], milestone: 'GATE-1',
+          title: { mr: 'कायदेशीर तथ्ये, 5 कागदपत्रे व वकिलांचा लेखी अभिप्राय (Gate-1)', en: 'Legal Facts, 5 Core Docs & Lawyer Opinion (Gate-1)' },
+          desc: { mr: 'MahaRERA, मंजूर लेआउट (A व B), CC/OC, 7/12 व MAOA Declaration तपासून CHS की AOA हे नक्की करा.', en: 'Collect MahaRERA, Sanctioned Layout (A & B), CC/OC, Land Title & MAOA Declaration check.' },
+          sub: [{ mr: 'बिल्डरला 5 कागदपत्रांसाठी लेखी पत्र', en: 'Written request to builder for 5 docs', done: true }, { mr: 'वकिलांचा लेखी Gate-1 अभिप्राय', en: 'Written Gate-1 Lawyer Opinion', done: false }],
+          callout: { type: 'TRAP', mr: '⚠️ सापळा: MAOA Declaration तपासल्याशिवाय थेट CHS नोंदणी अर्ज करू नका!', en: '⚠️ Trap: Never file CHS registration before confirming no MAOA Declaration exists!' }
+        },
+        {
+          id: 'S2', track: 'SEQ', tags: ['SEQ', 'GOV', 'STATUTORY'], deps: ['S1'], o: 7, m: 10, p: 15, status: 'notstarted', assignees: ['M2', 'M6', 'M12'],
+          title: { mr: 'प्रमोटर्स मीटिंग व चीफ प्रमोटर (Chief Promoter) निवड', en: 'Promoters Meeting & Elect Chief Promoter' },
+          desc: { mr: 'पात्र फ्लॅटधारकांची यादी तयार करून प्रमोटर्स मीटिंग घ्या व चीफ प्रमोटरला अधिकार द्या.', en: 'Prepare eligible flat-owner list, convene Promoters Meeting & authorize Chief Promoter.' },
+          sub: [{ mr: 'सर्व फ्लॅट्सची यादी पडताळा', en: 'Verify flat-owner list', done: false }, { mr: 'स्वाक्षरीयुक्त उपस्थिती व ठराव', en: 'Signed attendance & resolution', done: false }],
+          callout: { type: 'TRICK', mr: '🎯 युक्ती: उपस्थिती पत्रकावर प्रत्येक फ्लॅटधारकाचा फ्लॅट क्र., नाव व सही स्पष्ट घ्या.', en: '🎯 Trick: Capture flat number, full name & signature cleanly on the Promoters Attendance Sheet.' }
+        },
+        {
+          id: 'S3', track: 'SEQ', tags: ['SEQ', 'LEGAL', 'STATUTORY'], deps: ['S2'], o: 12, m: 18, p: 28, status: 'notstarted', assignees: ['M1', 'M2', 'M4'],
+          title: { mr: 'नाव आरक्षण (Name Reservation) व बँक खाते परवानगी', en: 'Name Reservation & Bank Account Permission' },
+          desc: { mr: 'MCS Act 154B-3 व जून 2026 नियमानुसार Form Y-1 द्वारे पुणे निबंधकांकडे नाव व बँक परवानगी मागा.', en: 'Apply via Form Y-1 (MCS Sec 154B-3 & June 2026 Rules) to Pune Registrar.' },
+          sub: [{ mr: 'Form Y-1 व आर्किटेक्ट प्रमाणपत्र', en: 'Form Y-1 & Architect Cert', done: false }, { mr: 'निबंधकांचे परवानगी पत्र मिळवा', en: 'Obtain Registrar permission letter', done: false }],
+          callout: { type: 'TIP', mr: '💡 टीप: अर्ज करण्यापूर्वी पुणे निबंधक कार्यालयात कोणते ऑनलाइन पोर्टल सुरू आहे याची खात्री करा.', en: '💡 Tip: Verify which online portal (Aaple Sarkar / new 2026 portal) is live with Pune Registrar.' }
+        },
+        {
+          id: 'S4', track: 'SEQ', tags: ['SEQ', 'FINANCE', 'STATUTORY'], deps: ['S3'], o: 8, m: 12, p: 18, status: 'notstarted', assignees: ['M3', 'M8', 'M13'],
+          title: { mr: 'प्रस्तावित सोसायटी बँक खाते व शेअर भांडवल संकलन', en: 'Proposed Bank Account & Share Capital Collection' },
+          desc: { mr: 'प्रस्तावित सोसायटीच्या नावाने बँक खाते उघडून शेअर भांडवल व प्रवेश फी जमा करा व बँक प्रमाणपत्र घ्या.', en: 'Open proposed society bank account, collect share capital & entrance fees, get Bank Balance Cert.' },
+          sub: [{ mr: 'प्रस्तावित सोसायटी बँक खाते उघडा', en: 'Open proposed society bank a/c', done: false }, { mr: 'बँक शिल्लक प्रमाणपत्र मिळवा', en: 'Get Bank Balance Certificate', done: false }],
+          callout: { type: 'TRAP', mr: '⚠️ सापळा: सोसायटीचे पैसे कधीही कोणत्याही सदस्याच्या वैयक्तिक बँक खात्यात जमा करू नका!', en: '⚠️ Trap: Never deposit society share capital or funds into any personal bank account!' }
+        },
+        {
+          id: 'S5', track: 'SEQ', tags: ['SEQ', 'LEGAL', 'STATUTORY', 'CRITICAL'], deps: ['S4'], o: 18, m: 28, p: 45, status: 'notstarted', assignees: ['M1', 'M4', 'M7'],
+          title: { mr: 'Form Y-1 नोंदणी अर्ज, Bye-laws व ₹7,500 फी सादर करा', en: 'Form Y-1 Registration Filing, Bye-laws & ₹7,500 Fee' },
+          desc: { mr: '2 प्रती Bye-laws, Economic Viability Scheme, बँक प्रमाणपत्र व ₹7,500 फी (51-250 फ्लॅट्स) जमा करा.', en: 'Submit Form Y-1, 2 copies Bye-laws, Economic Viability Scheme & ₹7,500 fee.' },
+          sub: [{ mr: 'Economic Viability Scheme (CA)', en: 'Economic Viability Scheme (CA)', done: false }, { mr: 'निबंधक शंकांचे तात्काळ निरसन', en: 'Resolve Registrar scrutiny queries', done: false }],
+          callout: { type: 'TRICK', mr: '🎯 युक्ती: निबंधक कार्यालयाला दिलेली प्रत्येक प्रत व पोचपावती (Acknowledgement) स्कॅन करून ठेवा.', en: '🎯 Trick: Scan and archive every submission & stamped acknowledgement from the Registrar.' }
+        },
+        {
+          id: 'S6', track: 'SEQ', tags: ['SEQ', 'GOV', 'STATUTORY'], deps: ['S5'], o: 12, m: 18, p: 28, status: 'notstarted', assignees: ['M1', 'M2', 'M3'], milestone: 'REG CERT',
+          title: { mr: 'नोंदणी प्रमाणपत्र, सोसायटी PAN, अधिकृत ई-मेल व First GBM', en: 'Registration Cert, Society PAN, Official Email & First GBM' },
+          desc: { mr: 'नोंदणी प्रमाणपत्र व PAN मिळवा, अधिकृत Gmail (2FA सह) तयार करा, First GBM घेऊन Share Certificates द्या.', en: 'Receive Reg Cert & PAN, setup official society email with 2FA, hold First GBM & issue Share Certs.' },
+          sub: [{ mr: 'नोंदणी प्रमाणपत्र व PAN कार्ड', en: 'Registration Cert & PAN', done: false }, { mr: 'First GBM व वैधानिक रजिस्टर्स', en: 'First GBM & Statutory Registers', done: false }],
+          callout: { type: 'TRICK', mr: '🎯 युक्ती: सोसायटीचा अधिकृत Gmail (2FA सह) तयार करा; वैयक्तिक ई-मेल वापरू नका.', en: '🎯 Trick: Create a society-owned Gmail with 2FA so records stay safe when committees change.' }
+        },
+        {
+          id: 'P1', track: 'PAR', tags: ['PAR', 'FINANCE', 'HANDOVER'], deps: ['S1'], o: 25, m: 40, p: 65, status: 'inprogress', assignees: ['M3', 'M9', 'M12'], milestone: 'CUT-OFF',
+          title: { mr: '[समांतर] बिल्डर आर्थिक हँडओव्हर, Unsold Flats व CA पडताळणी', en: '[Parallel] Builder Financial Handover & CA Verification' },
+          desc: { mr: 'FY 25-26 व 26-27 चे महिनानिहाय हिशोब, ₹3,500/महिना, Unsold Flats वाटा, कॉर्पस व व्याजाची CA पडताळणी.', en: 'Verify FY 25-26 & 26-27 accounts, Unsold Flats share, Corpus & interest via independent CA.' },
+          sub: [{ mr: 'फ्लॅटनिहाय लेजर व बँक स्टेटमेंट', en: 'Flat-wise ledger & bank statements', done: false }, { mr: 'CA Verified Opening Balance', en: 'CA Verified Opening Balance', done: false }],
+          callout: { type: 'TRAP', mr: '⚠️ सापळा: फक्त Excel मधील एकूण आकड्यांवर विश्वास ठेवू नका; मूळ बिले व बँक स्टेटमेंट मागा!', en: '⚠️ Trap: Never accept summary Excel totals; demand flat-wise ledger, bills & bank statements!' }
+        },
+        {
+          id: 'P2', track: 'PAR', tags: ['PAR', 'TECH', 'HANDOVER'], deps: ['S1'], o: 20, m: 32, p: 50, status: 'notstarted', assignees: ['M5', 'M10', 'M15'],
+          title: { mr: '[समांतर] तांत्रिक तपासणी (Architect Defect List) व बोअरवेल ऑडिट', en: '[Parallel] Technical Inspection & Borewell Audit' },
+          desc: { mr: 'लिफ्ट, फायर सेफ्टी, DG, पाण्याच्या टाक्या, बोअरवेल Yield/Lab टेस्ट, क्लब हाऊस व वॉरंटी तपासा.', en: 'Inspect lifts, fire safety, DG, water tanks, borewell yield/lab quality & clubhouse assets.' },
+          sub: [{ mr: 'आर्किटेक्ट बिल्डिंग तपासणी', en: 'Architect defect inspection', done: false }, { mr: 'बोअरवेल स्वतंत्र तांत्रिक अहवाल', en: 'Separate Borewell technical report', done: false }],
+          callout: { type: 'TIP', mr: '💡 टीप: प्रत्येक त्रुटीचे फोटो व दुरुस्तीची जबाबदारी लेखी नोंदवा.', en: '💡 Tip: Document every building defect with photos and builder rectification timelines.' }
+        },
+        {
+          id: 'P3', track: 'PAR', tags: ['PAR', 'LEGAL', 'STATUTORY'], deps: ['S1'], o: 25, m: 42, p: 70, status: 'notstarted', assignees: ['M4', 'M11', 'M14'],
+          title: { mr: '[समांतर] जमीन टायटल व Conveyance / Deemed Conveyance ट्रॅक', en: '[Parallel] Land Title & Conveyance / Deemed Conveyance' },
+          desc: { mr: 'MOFA कलम 11 व RERA कलम 17 नुसार जमीन व इमारतीचा मालकी हक्क सोसायटीच्या नावावर करण्याची पूर्वतयारी.', en: 'Prepare title chain & Conveyance / Deemed Conveyance under MOFA Sec 11 & RERA Sec 17.' },
+          sub: [{ mr: 'जमीन 7/12 व टायटल चेन तपासणी', en: 'Land 7/12 & title chain check', done: false }, { mr: 'Conveyance कृती आराखडा', en: 'Conveyance Action Plan', done: false }],
+          callout: { type: 'TRAP', mr: '⚠️ सापळा: सोसायटी नोंदणी झाल्याने जमिनीची मालकी आपोआप मिळत नाही — Conveyance वेगळी प्रक्रिया आहे!', en: '⚠️ Trap: Society registration does NOT transfer land ownership — Conveyance is separate!' }
+        },
+        {
+          id: 'S10', track: 'SEQ', tags: ['SEQ', 'HANDOVER', 'CRITICAL'], deps: ['S6', 'P1', 'P2', 'P3'], o: 10, m: 15, p: 22, status: 'notstarted', assignees: ['M1', 'M2', 'M3', 'M4', 'M5'], milestone: 'HANDOVER',
+          title: { mr: 'अंतिम स्वाक्षरीयुक्त Handover Report व प्रलंबित त्रुटी यादी', en: 'Signed Final Handover Report & Pending Defects Register' },
+          desc: { mr: 'पडताळलेली शिल्लक, कागदपत्रे, मालमत्ता व प्रलंबित दुरुस्त्या नोंदवूनच अधिकृत Handover Report वर स्वाक्षरी करा.', en: 'Sign formal Handover Report listing verified balances, missing docs & pending builder obligations.' },
+          sub: [{ mr: 'सर्व प्रलंबित बाबींची लेखी नोंद', en: 'Record all pending items in writing', done: false }, { mr: 'दोन्ही पक्षांच्या अधिकृत स्वाक्षऱ्या', en: 'Authorized signatures of both parties', done: false }],
+          callout: { type: 'TRAP', mr: '⚠️ सापळा: "सर्व समाधानकारक मिळाले" अशा Blanket Waiver पत्रावर कधीही सही करू नका!', en: '⚠️ Trap: Never sign a blanket "all accounts & assets accepted" waiver!' }
+        }
+      ],
+      finance: { open: 450000, maint: 6300000, unsold: 420000, int: 85000, exp: 5450000, bank: 1680000 },
+      borewell: { budget: 350000, coll: 310000, spent: 285000, lab: 'Pending' },
+      docs: [
+        { id: 'D1', tags: ['LEGAL', 'GATE-1'], name: { mr: 'MahaRERA नोंदणी प्रमाणपत्र व दुरुस्त्या', en: 'MahaRERA Cert & Amendments' }, status: 'Requested' },
+        { id: 'D2', tags: ['LEGAL', 'GATE-1'], name: { mr: 'मंजूर लेआउट व बिल्डिंग प्लॅन (A व B)', en: 'Sanctioned Layout & Plans (A & B)' }, status: 'Requested' },
+        { id: 'D3', tags: ['LEGAL', 'TECH'], name: { mr: 'CC / Occupancy Certificate (OC)', en: 'CC / Occupancy Certificate (OC)' }, status: 'Pending' },
+        { id: 'D4', tags: ['LEGAL', 'GATE-1'], name: { mr: 'जमीन 7/12, प्रॉपर्टी कार्ड व MAOA Declaration तपासणी', en: 'Land 7/12, Property Card & MAOA Check' }, status: 'Pending' },
+        { id: 'D5', tags: ['FINANCE'], name: { mr: 'FY 2025–26 महिनानिहाय Income & Expenditure', en: 'FY 2025–26 Monthly Income & Exp' }, status: 'Received' },
+        { id: 'D6', tags: ['FINANCE'], name: { mr: 'FY 2026–27 चालू वर्षाचा महिनानिहाय हिशोब', en: 'FY 2026–27 Current Year Accounts' }, status: 'Requested' },
+        { id: 'D7', tags: ['FINANCE'], name: { mr: 'फ्लॅटनिहाय मेंटेनन्स लेजर (₹3,500 व 24 महिने ॲडव्हान्स)', en: 'Flat-wise Maintenance Ledger' }, status: 'Pending' },
+        { id: 'D8', tags: ['FINANCE'], name: { mr: 'Unsold Flats यादी व बिल्डरचा मेंटेनन्स वाटा', en: 'Unsold Flats List & Builder Share' }, status: 'Pending' },
+        { id: 'D9', tags: ['FINANCE'], name: { mr: 'Corpus Fund, बँक स्टेटमेंट्स व व्याज तपशील', en: 'Corpus Fund, Bank Statements & Interest' }, status: 'Pending' },
+        { id: 'D10', tags: ['FINANCE'], name: { mr: 'खर्चाची मूळ बिले, व्हाउचर्स व Vendor Payables', en: 'Expense Bills, Vouchers & Payables' }, status: 'Pending' },
+        { id: 'D11', tags: ['TECH', 'FINANCE'], name: { mr: 'बोअरवेल स्वतंत्र जमा व खर्च विवरणपत्र', en: 'Borewell Separate Accounts Sheet' }, status: 'Requested' },
+        { id: 'D12', tags: ['TECH'], name: { mr: 'बोअरवेल खोली, Water Yield व Lab Quality रिपोर्ट', en: 'Borewell Yield & Water Lab Report' }, status: 'Pending' },
+        { id: 'D13', tags: ['TECH'], name: { mr: 'पंप, मोटर, पाईपलाईन बिले व वॉरंटी', en: 'Pump, Motor Bills & Warranty' }, status: 'Pending' },
+        { id: 'D14', tags: ['TECH', 'STATUTORY'], name: { mr: 'लिफ्ट परवाने, फायर सेफ्टी NOC व DG AMC', en: 'Lift Licences, Fire NOC & DG AMC' }, status: 'Pending' },
+        { id: 'D15', tags: ['TECH', 'HANDOVER'], name: { mr: 'आर्किटेक्ट बिल्डिंग तपासणी व Defect List', en: 'Architect Inspection & Defect List' }, status: 'Pending' },
+        { id: 'D16', tags: ['HANDOVER', 'GOV'], name: { mr: 'क्लब हाऊस साहित्य, चाव्या, मॅन्युअल्स व विमा', en: 'Clubhouse Inventory, Keys & Insurance' }, status: 'Pending' }
+      ]
+    };
+
+    const TIPS_DATA = [
+      { id: 1, type: 'TRAP', tag: 'HANDOVER', title: { mr: 'Blanket Handover वर सही करणे', en: 'Signing a Blanket Handover Waiver' }, desc: { mr: 'कागदपत्रे व हिशोब अपूर्ण असताना "सर्व समाधानकारक मिळाले" असे लिहून देऊ नका. फक्त मिळालेल्या कागदपत्रांची पोच द्या.', en: 'Never sign "all accounts & assets accepted" while items are pending. Sign only a provisional receipt listing pending items.' } },
+      { id: 2, type: 'TRAP', tag: 'FINANCE', title: { mr: 'मेंटेनन्स, कॉर्पस व बोअरवेल एकत्र मिसळणे', en: 'Mixing Maintenance, Corpus & Borewell Funds' }, desc: { mr: 'कॉर्पस फंड व बोअरवेलचा हिशोब नियमित मेंटेनन्सपासून पूर्णपणे वेगळा ठेवा; अन्यथा ऑडिटमध्ये मोठी अडचण येते.', en: 'Keep Corpus, Maintenance, and Borewell accounts strictly separate to avoid audit objections.' } },
+      { id: 3, type: 'TRAP', tag: 'LEGAL', title: { mr: 'MAOA Declaration न तपासता CHS अर्ज करणे', en: 'Filing CHS Without Checking MAOA Declaration' }, desc: { mr: 'बिल्डरने आधीच Apartment Ownership Declaration नोंदवले असेल तर CHS अर्ज नामंजूर होऊ शकतो. Gate-1 आधी तपासा.', en: 'If a Declaration under MAOA 1970 is already registered, CHS Form Y-1 can be rejected. Always verify Gate-1 first.' } },
+      { id: 4, type: 'TRAP', tag: 'LEGAL', title: { mr: 'नोंदणी = जमिनीची मालकी असा गैरसमज', en: 'Assuming Registration Equals Land Ownership' }, desc: { mr: 'सोसायटी नोंदणी झाल्याने जमिनीची मालकी मिळत नाही. त्यासाठी Conveyance / Deemed Conveyance करणे आवश्यक आहे.', en: 'Society registration does not transfer land title. Conveyance / Deemed Conveyance is a separate mandatory legal process.' } },
+      { id: 5, type: 'TRAP', tag: 'FINANCE', title: { mr: 'वैयक्तिक खात्यात सोसायटीचे पैसे घेणे', en: 'Using Personal Bank Account for Society Money' }, desc: { mr: 'अध्यक्ष किंवा सचिवाच्या वैयक्तिक खात्यात कधीही मेंटेनन्स किंवा शेअर भांडवल जमा करू नका.', en: 'Never collect share capital or maintenance in any individual committee member’s personal bank account.' } },
+      { id: 6, type: 'TRICK', tag: 'FINANCE', title: { mr: 'Excel ऐवजी Flat-wise Ledger + Bank Statement मागा', en: 'Demand Flat-wise Ledger + Bank Statements' }, desc: { mr: 'बिल्डरने फक्त "₹X लाख खर्च" असे Excel दिल्यास ते स्वीकारू नका; बँक स्टेटमेंट व मूळ बिलांशी CA कडून पडताळणी करा.', en: 'Don’t accept summary Excel sheets. Ask for flat-wise ledgers, original bills & bank statements for CA reconciliation.' } },
+      { id: 7, type: 'TRICK', tag: 'GOV', title: { mr: 'सोसायटीचा अधिकृत Gmail (2FA सह) तयार करा', en: 'Create Society-Controlled Gmail with 2FA' }, desc: { mr: 'कमिटी बदलली तरी सर्व कागदपत्रे, बिले व निबंधक ई-मेल सुरक्षित राहण्यासाठी सोसायटीच्या नावाने अधिकृत ई-मेल ठेवा.', en: 'Use an official society email with 2FA and documented handover credentials so records never vanish.' } },
+      { id: 8, type: 'TRICK', tag: 'FINANCE', title: { mr: 'Unsold Flats साठी बिल्डरचा वाटा विसरू नका', en: 'Verify Builder’s Unsold Flats Contribution' }, desc: { mr: 'न विकलेल्या फ्लॅट्सचा मेंटेनन्स वाटा बिल्डरने भरला आहे का याची स्वतंत्र यादी व लेजर मागा.', en: 'Demand a separate statement showing the count of unsold flats and the builder’s maintenance contribution.' } },
+      { id: 9, type: 'TRICK', tag: 'TECH', title: { mr: 'स्वतंत्र आर्किटेक्टकडून Defect Report घ्या', en: 'Hire Independent Architect for Defect Report' }, desc: { mr: 'लिफ्ट, वॉटरप्रूफिंग, फायर सेफ्टी व बोअरवेलची तपासणी करून फोटोसह त्रुटी यादी बिल्डरला द्या.', en: 'Get an independent engineer/architect to inspect lifts, fire safety, waterproofing & borewell with photo proof.' } },
+      { id: 10, type: 'TRICK', tag: 'GOV', title: { mr: 'प्रत्येक निर्णयाचे लेखी इतिवृत्त (Minutes) ठेवा', en: 'Record Signed Minutes for Every Meeting' }, desc: { mr: 'व्हॉट्सॲपवरील चर्चेपेक्षा बैठकीचे लेखी ठराव व जबाबदार व्यक्तीचे नाव आणि तारीख नोंदवा.', en: 'Convert WhatsApp debates into signed meeting resolutions with named owners and target dates.' } },
+      { id: 11, type: 'TIP', tag: 'LEGAL', title: { mr: 'जून 2026 Form Y-1 व ऑक्टोबर 2026 GR खात्री', en: 'Verify June 2026 Form Y-1 & Oct 2026 GR Portal' }, desc: { mr: 'नवीन 30-दिवसांच्या ऑनलाइन सेवेची स्थिती पुणे निबंधक कार्यालयात तपासूनच अर्ज दाखल करा.', en: 'Confirm with Pune Registrar whether Aaple Sarkar or the new 30-day online portal is live before filing.' } },
+      { id: 12, type: 'TIP', tag: 'FINANCE', title: { mr: '24 महिने ॲडव्हान्स व व्याज तपासणी', en: 'Check 24-Month Advance & Bank Interest' }, desc: { mr: 'Agreement नुसार घेतलेल्या ₹3,500/महिना व 24 महिने ॲडव्हान्सवर मिळालेले बँक व्याज सोसायटीच्या खात्यात जमा हवे.', en: 'Verify exact advance maintenance collected per flat and ensure bank interest earned is credited to society funds.' } },
+      { id: 13, type: 'TIP', tag: 'GOV', title: { mr: 'Share Certificate 6 महिन्यांत द्या', en: 'Issue Share Certificates Within 6 Months' }, desc: { mr: 'सोसायटी नोंदणी व शेअर अलॉटमेंटनंतर 6 महिन्यांच्या आत सभासदांना Share Certificate देणे आवश्यक आहे.', en: 'Under Maharashtra Model Bye-laws, issue Share Certificates to members within 6 months of allotment.' } },
+      { id: 14, type: 'TIP', tag: 'TECH', title: { mr: 'बोअरवेल Yield Test व Lab Report घ्या', en: 'Collect Borewell Yield & Water Quality Lab Report' }, desc: { mr: 'बोअरवेलची खोली, पाण्याचा प्रवाह आणि पिण्यायोग्य पाण्याचा लॅब रिपोर्ट व पंप वॉरंटी फाईलमध्ये ठेवा.', en: 'Archive borewell depth, water yield test, lab potability report, and pump warranty separately.' } },
+      { id: 15, type: 'TIP', tag: 'HANDOVER', title: { mr: 'Vendor Contracts व थकबाकी तपासा', en: 'Audit Vendor Contracts & Pending Dues' }, desc: { mr: 'सिक्युरिटी, हाऊसकीपिंग, लिफ्ट AMC करार ताब्यात घेण्यापूर्वी बिल्डरकडील जुनी देणी बाकी नाहीत याची खात्री करा.', en: 'Before taking over security, housekeeping or lift AMCs, confirm zero unpaid dues from the builder’s period.' } }
+    ];
+
+    const LAWS_DATA = [
+      {
+        title: { mr: '1. MOFA 1963 — महाराष्ट्र ओनरशिप फ्लॅट्स ॲक्ट (कलम 5, 6, 10, 11)', en: '1. MOFA 1963 — Maharashtra Ownership Flats Act (Sections 5, 6, 10, 11)' },
+        tag: 'STATUTORY', open: true,
+        points: [
+          { mr: '<b>कलम 5 (स्वतंत्र खाते व हिशोब):</b> बिल्डरने मेंटेनन्स, कॉर्पस व डिपॉझिटसाठी घेतलेल्या रकमांचे स्वतंत्र बँक खाते व हिशोब ठेवणे आणि ठरलेल्या उद्देशासाठीच वापरणे बंधनकारक आहे.', en: '<b>Section 5 (Separate Account):</b> Promoter must maintain a separate account of sums taken as advance/deposit/maintenance and use them only for the specified purpose.' },
+          { mr: '<b>कलम 6 (आउटगोइंग्ज जबाबदारी):</b> मालमत्ता व व्यवस्थापन सोसायटीकडे हस्तांतरित होईपर्यंत सर्व आउटगोइंग्ज (पाणी, वीज, कर) भरण्याची जबाबदारी बिल्डरची असते.', en: '<b>Section 6 (Outgoings):</b> Promoter is responsible for paying outgoings until property and management are transferred.' },
+          { mr: '<b>कलम 10 (सोसायटी स्थापना):</b> आवश्यक फ्लॅटधारकांची संख्या पूर्ण झाल्यावर सोसायटी स्थापन करण्यासाठी पावले उचलणे ही बिल्डरची कायदेशीर जबाबदारी आहे. बिल्डरने उशीर केल्यास सभासद स्वतः निबंधकांकडे अर्ज करू शकतात.', en: '<b>Section 10 (Society Formation):</b> Promoter must take steps to form the CHS once minimum flats are sold; if delayed, flat owners can apply directly to the Registrar.' },
+          { mr: '<b>कलम 11 (Conveyance व Deemed Conveyance):</b> जमीन व इमारतीचा मालकी हक्क सोसायटीच्या नावावर करून देणे. बिल्डरने न केल्यास सोसायटी <b>Deemed Conveyance</b> द्वारे हक्क मिळवू शकते.', en: '<b>Section 11 (Conveyance):</b> Promoter must convey title of land & building to the society; otherwise the society can obtain Deemed Conveyance.' }
+        ]
+      },
+      {
+        title: { mr: '2. RERA 2016 — रिअल इस्टेट कायदा (कलम 11(4)(d), 11(4)(g), 17)', en: '2. RERA 2016 — Real Estate Act (Sections 11(4)(d), 11(4)(g), 17)' },
+        tag: 'LEGAL', open: false,
+        points: [
+          { mr: '<b>कलम 11(4)(d):</b> सोसायटी/असोसिएशनने मेंटेनन्सची जबाबदारी स्वीकारेपर्यंत बिल्डरने वाजवी शुल्कात आवश्यक सेवा (पाणी, लिफ्ट, सुरक्षा इ.) पुरवणे बंधनकारक आहे.', en: '<b>Section 11(4)(d):</b> Promoter must provide essential services at reasonable charges until the association takes over maintenance.' },
+          { mr: '<b>कलम 11(4)(g):</b> फ्लॅटधारकांकडून जमा केलेले सर्व आउटगोइंग्ज संबंधित प्राधिकरणांना भरणे बिल्डरवर बंधनकारक आहे.', en: '<b>Section 11(4)(g):</b> Promoter must pay all collected outgoings to the relevant authorities.' },
+          { mr: '<b>कलम 17 (कॉमन एरिया व टायटल हस्तांतरण):</b> नोंदणीकृत Conveyance Deed द्वारे कॉमन एरिया, मंजूर प्लॅन्स व प्रकल्प कागदपत्रे सोसायटीकडे हस्तांतरित करणे आवश्यक आहे.', en: '<b>Section 17 (Transfer of Title):</b> Promoter must execute registered conveyance and hand over common areas & project documents to the association.' }
+        ]
+      },
+      {
+        title: { mr: '3. MCS Act 1960 व जून 2026 सुधारित नियम (Form Y-1 व ऑक्टोबर 2026 GR)', en: '3. MCS Act 1960 & June 2026 Amended Rules (Form Y-1 & Oct 2026 GR)' },
+        tag: 'STATUTORY', open: false,
+        points: [
+          { mr: '<b>कलम 154B-3 व Chapter XI-B (Rules 106C-2 & 106C-3):</b> नवीन गृहनिर्माण संस्थेच्या नाव आरक्षण, बँक खाते परवानगी व नोंदणीसाठी <b>Form Y-1</b> वापरले जाते.', en: '<b>Sec 154B-3 & Rules 106C-2 / 106C-3:</b> Form Y-1 is prescribed for name reservation, bank account permission, and CHS registration.' },
+          { mr: '<b>आवश्यक कागदपत्रे:</b> प्रमोटर्स मीटिंगचा ठराव, आर्किटेक्ट प्रमाणित CC/OC, 2 प्रती Bye-laws, शेअर भांडवल यादी, बँक शिल्लक प्रमाणपत्र व <b>Economic Viability Scheme</b>.', en: '<b>Required Docs:</b> Promoters resolution, Architect-certified CC/OC, 2 copies Bye-laws, share capital list, bank balance certificate & Economic Viability Scheme.' },
+          { mr: '<b>नोंदणी शुल्क:</b> 51 ते 250 फ्लॅट्स असलेल्या सोसायटीसाठी जून 2026 नियमांनुसार <b>₹7,500</b> शुल्क लागू आहे (पुणे निबंधकांकडे खात्री करा).', en: '<b>Registration Fee:</b> ₹7,500 listed for societies with 51–250 flats under June 2026 Rules (confirm with Pune Registrar).' },
+          { mr: '<b>ऑक्टोबर 2026 GR टीप:</b> 23 ऑक्टोबर 2026 च्या GR मध्ये 30-दिवसांची ऑनलाइन सेवा जाहीर झाली आहे; मात्र अर्ज करण्यापूर्वी Aaple Sarkar की नवीन पोर्टल सुरू आहे हे पुणे निबंधक कार्यालयात तपासा.', en: '<b>Oct 2026 GR Note:</b> Streamlined 30-day online service was announced, but verify with Pune Registrar which online portal is currently live before filing.' }
+        ]
+      },
+      {
+        title: { mr: '4. Maharashtra Apartment Ownership Act, 1970 (MAOA vs CHS — Gate-1 का महत्त्वाचे?)', en: '4. Maharashtra Apartment Ownership Act, 1970 (MAOA vs CHS — Why Gate-1 Matters)' },
+        tag: 'GATE-1', open: false,
+        points: [
+          { mr: '<b>MAOA Declaration:</b> जर बिल्डरने आधीच मालमत्ता महाराष्ट्र अपार्टमेंट ओनरशिप ॲक्ट (1970) अंतर्गत नोंदणीकृत Declaration द्वारे submit केली असेल, तर तेथे <b>Apartment Owners Association</b> लागू होते, CHS नव्हे.', en: '<b>MAOA Declaration:</b> If the builder has already registered a Declaration under MAOA 1970, an Apartment Owners Association applies instead of a CHS.' },
+          { mr: '<b>Gate-1 नियम:</b> म्हणूनच S1 टप्प्यात वकिलाकडून MAOA Declaration नसल्याची खात्री करूनच Form Y-1 (CHS) अर्ज दाखल करावा.', en: '<b>Gate-1 Rule:</b> Always confirm via a property lawyer in S1 that no MAOA Declaration exists before filing CHS Form Y-1.' }
+        ]
+      },
+      {
+        title: { mr: '5. Model Bye-laws (Bye-law 92, Share Certificate व ऑडिट नियम)', en: '5. Model Bye-laws (Bye-law 92, Share Certificates & Audit Rules)' },
+        tag: 'GOV', open: false,
+        points: [
+          { mr: '<b>Bye-law 92 (Chief Promoter Handover):</b> नोंदणीनंतर Chief Promoter ने बँक पासबुक, हिशोब, व्हाउचर्स, करार, सदस्यत्व अर्ज व नोंदणी कागदपत्रे निवडून आलेल्या समितीकडे हस्तांतरित करणे बंधनकारक आहे.', en: '<b>Bye-law 92:</b> Chief Promoter must hand over bank passbooks, accounts, vouchers, agreements, membership forms & registration papers to the committee.' },
+          { mr: '<b>Share Certificate (6 महिने):</b> सभासदत्व व शेअर अलॉटमेंटनंतर 6 महिन्यांच्या आत सोसायटीने सभासदाला Share Certificate द्यावे. (हे जमिनीचे Title Deed नव्हे).', en: '<b>Share Certificate:</b> Issue within 6 months of share allotment (note: it is share evidence, not land Conveyance).' },
+          { mr: '<b>CA Verification vs Statutory Audit:</b> बिल्डरच्या काळातील (2025-26) हिशोबांसाठी स्वतंत्र <b>CA Financial Verification</b> करून घ्या; तर नोंदणीकृत सोसायटीसाठी दरवर्षी <b>Statutory Audit</b> व AGM घेणे बंधनकारक आहे.', en: '<b>CA Verification vs Statutory Audit:</b> Use independent CA Verification for the builder’s period; registered societies require annual Statutory Audit & AGM.' }
+        ]
+      }
+    ];
+
+    const GLOSSARY_ITEMS = [
+      { k: 'MOFA 1963', mr: 'महाराष्ट्र ओनरशिप फ्लॅट्स ॲक्ट — बिल्डरने स्वतंत्र खाते ठेवणे (कलम 5), सोसायटी स्थापन करणे (कलम 10) व Conveyance देणे (कलम 11).', en: 'Maharashtra Ownership Flats Act — separate accounts (Sec 5), society formation (Sec 10), Conveyance (Sec 11).' },
+      { k: 'RERA 2016', mr: 'कलम 11(4) नुसार ताब्यापर्यंत आवश्यक सेवा; कलम 17 नुसार कॉमन एरिया व कागदपत्रांचे हस्तांतरण.', en: 'Sec 11(4) essential services until takeover; Sec 17 transfer of common areas & project docs.' },
+      { k: 'Corpus Fund', mr: 'मोठ्या दुरुस्तीसाठी कायमस्वरूपी निधी. रोजच्या मेंटेनन्समध्ये मिसळू नये.', en: 'Capital reserve fund for major repairs; never mix with daily maintenance.' },
+      { k: 'Conveyance', mr: 'जमीन व इमारतीचा कायदेशीर मालकी हक्क सोसायटीच्या नावावर होणे (उशीर झाल्यास Deemed Conveyance).', en: 'Legal transfer of land & building title to the society.' },
+      { k: 'Gate-1', mr: '5 कायदेशीर कागदपत्रे तपासून वकिलांचा लेखी अभिप्राय घेण्याचा टप्पा — याशिवाय नोंदणी करू नका.', en: 'Mandatory legal verification checkpoint before filing society registration.' },
+      { k: 'CPM & Slack', mr: 'Critical Path म्हणजे उशीर न चालणारा मार्ग (लाल). Slack म्हणजे समांतर कामातील राखीव दिवस.', en: 'Critical Path has zero buffer (red). Slack/Float is spare buffer days on parallel tasks.' },
+      { k: 'PERT & Gantt', mr: 'PERT सूत्र (O+4M+P)/6 ने अचूक दिवस काढते; Gantt चार्ट त्याचे वेळापत्रक बारच्या रूपात दाखवतो.', en: 'PERT estimates duration via (O+4M+P)/6; Gantt visualizes the live timeline.' }
+    ];
+
+    let state = null;
+
+    async function initState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try { state = JSON.parse(raw); } catch { state = JSON.parse(JSON.stringify(DEFAULT_STATE)); }
+      } else {
+        state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+      const defaults = ['Aura@2026', 'Sec@2026', 'Tres@2026', 'Legal@2026', 'Tech@2026'];
+      for (let i = 0; i < 5; i++) {
+        if (!state.admins[i].hash) state.admins[i].hash = await hashPassword(defaults[i]);
+      }
+      saveState();
+      renderAll();
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function logAudit(action) {
+      const actor = activeAdmin ? `${activeAdmin.name} (${activeAdmin.key})` : 'Guest';
+      const ts = new Date().toISOString().slice(0, 16).replace('T', ' ');
+      state.auditLog.unshift({ ts, actor, action });
+      if (state.auditLog.length > 50) state.auditLog.pop();
+      saveState();
+    }
+
+    /* ===========================================================
+       5. 5-ADMIN SECURITY & EDIT CONTROL
+       =========================================================== */
+    function requireAdmin() {
+      if (!activeAdmin) {
+        showToast('🔒 Read-Only Member View! Please login as Admin to edit.', 'amber');
+        openAuthModal();
+        return false;
+      }
+      resetInactivityTimer();
+      return true;
+    }
+
+    function resetInactivityTimer() {
+      if (inactivityTimer) clearTimeout(inactivityTimer);
+      if (activeAdmin) inactivityTimer = setTimeout(() => logoutAdmin(true), 15 * 60 * 1000);
+    }
+
+    function updateAuthPill() {
+      const btn = document.getElementById('authPillBtn');
+      if (activeAdmin) {
+        btn.className = 'btn btn-sm btn-emerald';
+        btn.textContent = `🔓 Admin: ${activeAdmin.name}`;
+      } else {
+        btn.className = 'btn btn-sm';
+        btn.textContent = '👁️ Member View (Read-Only)';
+      }
+    }
+
+    function openAuthModal() {
+      document.getElementById('authModal').classList.add('open');
+      const sel = document.getElementById('loginAdminSelect');
+      sel.innerHTML = state.admins.filter(a => a.enabled).map(a =>
+        `<option value="${a.id}">${a.key} — ${a.name} (${a.role})</option>`
+      ).join('');
+      document.getElementById('loginErrorMsg').textContent = '';
+      document.getElementById('loginPassInput').value = '';
+
+      if (activeAdmin) {
+        document.getElementById('authLoginView').style.display = 'none';
+        document.getElementById('authPanelView').style.display = 'block';
+        document.getElementById('activeAdminLabel').textContent = `${activeAdmin.name} (${activeAdmin.role})`;
+        document.getElementById('superAdminSection').style.display = activeAdmin.isSuper ? 'block' : 'none';
+        if (activeAdmin.isSuper) renderAdminSlots();
+        renderAuditLog();
+      } else {
+        document.getElementById('authLoginView').style.display = 'block';
+        document.getElementById('authPanelView').style.display = 'none';
+      }
+    }
+
+    async function attemptLogin() {
+      const now = Date.now();
+      const errEl = document.getElementById('loginErrorMsg');
+      if (now < lockoutUntil) {
+        errEl.textContent = `⛔ Too many failed attempts. Wait ${Math.ceil((lockoutUntil - now) / 1000)}s.`;
+        return;
+      }
+      const id = Number(document.getElementById('loginAdminSelect').value);
+      const pass = document.getElementById('loginPassInput').value;
+      const admin = state.admins.find(a => a.id === id && a.enabled);
+      if (!admin) return;
+
+      const enteredHash = await hashPassword(pass);
+      if (enteredHash === admin.hash) {
+        failedAttempts = 0;
+        activeAdmin = admin;
+        logAudit('Unlocked Admin Edit Mode');
+        resetInactivityTimer();
+        updateAuthPill();
+        openAuthModal();
+        showToast(`🔓 Welcome ${admin.name}! Edit rights enabled.`, 'emerald');
+      } else {
+        failedAttempts++;
+        if (failedAttempts >= 5) {
+          lockoutUntil = Date.now() + 30000;
+          failedAttempts = 0;
+          errEl.textContent = '⛔ 5 failed attempts! Locked for 30 seconds.';
+        } else {
+          errEl.textContent = `❌ Incorrect password (${failedAttempts}/5 attempts).`;
+        }
+      }
+    }
+
+    function logoutAdmin(auto = false) {
+      if (activeAdmin) logAudit(auto ? 'Auto-locked after 15 min inactivity' : 'Logged out to Read-Only Mode');
+      activeAdmin = null;
+      if (inactivityTimer) clearTimeout(inactivityTimer);
+      updateAuthPill();
+      closeModal('authModal');
+      showToast(auto ? '🔒 Auto-locked after 15 min inactivity.' : '🔒 Switched to Read-Only Member View.', 'amber');
+    }
+
+    function renderAdminSlots() {
+      document.getElementById('adminSlotsList').innerHTML = state.admins.map(a => `
+        <div class="card-inner">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+            <b class="text-xs t-cyan">Slot ${a.id} (${a.key}): ${a.role}</b>
+            ${!a.isSuper ? `<label class="text-xs flex items-center gap-2"><input type="checkbox" ${a.enabled ? 'checked' : ''} onchange="toggleAdminSlot(${a.id}, this.checked)" /> Enabled</label>` : '<span class="tag tag-GATE-1">SUPER ADMIN</span>'}
+          </div>
+          <div class="grid g-2">
+            <input type="text" value="${a.name}" onchange="updateAdminName(${a.id}, this.value)" />
+            <div class="flex gap-2">
+              <input type="password" id="newPass-${a.id}" placeholder="New password..." class="w-full" />
+              <button class="btn btn-sm btn-amber" onclick="changeAdminPass(${a.id})">Save</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleAdminSlot(id, en) {
+      const a = state.admins.find(x => x.id === id);
+      if (a && !a.isSuper) { a.enabled = en; logAudit(`${en ? 'Enabled' : 'Disabled'} Admin Slot ${id}`); saveState(); }
+    }
+    function updateAdminName(id, val) {
+      const a = state.admins.find(x => x.id === id);
+      if (a) { a.name = val; logAudit(`Renamed Admin Slot ${id} to ${val}`); saveState(); }
+    }
+    async function changeAdminPass(id) {
+      const inp = document.getElementById('newPass-' + id);
+      if (!inp.value || inp.value.length < 4) { showToast('Password must be at least 4 characters.', 'amber'); return; }
+      const a = state.admins.find(x => x.id === id);
+      if (a) {
+        a.hash = await hashPassword(inp.value);
+        inp.value = '';
+        logAudit(`Updated password for Admin Slot ${id}`);
+        saveState();
+        renderAuditLog();
+        showToast(`✅ Password updated for Slot ${id}!`, 'emerald');
+      }
+    }
+
+    function renderAuditLog() {
+      document.getElementById('auditLogList').innerHTML = state.auditLog.map(l =>
+        `<div style="border-bottom:1px solid rgba(148,163,184,0.14);padding:5px 0;"><span class="t-cyan">${l.ts}</span> • <b>${l.actor}</b>: ${l.action}</div>`
+      ).join('');
+    }
+
+    /* ===========================================================
+       6. MULTI-MEMBER ASSIGNMENT MODAL
+       =========================================================== */
+    function openAssignModal(taskId) {
+      if (!requireAdmin()) return;
+      editingAssignTaskId = taskId;
+      const tk = state.tasks.find(x => x.id === taskId);
+      document.getElementById('assignModalTitle').textContent = `${tk.id}: ${t(tk.title)}`;
+      document.getElementById('assignCheckboxList').innerHTML = COMMITTEE_MEMBERS.map(m => {
+        const checked = (tk.assignees || []).includes(m.id);
+        return `<label class="card-inner flex items-center gap-2" style="padding:10px;cursor:pointer;">
+          <input type="checkbox" value="${m.id}" class="assign-cb" ${checked ? 'checked' : ''} />
+          <div>
+            <div class="text-sm font-bold">${currentLang === 'en' ? m.en : m.mr}</div>
+            <div class="text-xs t-dim">${currentLang === 'en' ? m.roleEn : m.roleMr}</div>
+          </div>
+        </label>`;
+      }).join('');
+      document.getElementById('assignModal').classList.add('open');
+    }
+
+    function saveTaskAssignees() {
+      const tk = state.tasks.find(x => x.id === editingAssignTaskId);
+      if (!tk) return;
+      const selected = Array.from(document.querySelectorAll('.assign-cb:checked')).map(cb => cb.value);
+      tk.assignees = selected;
+      logAudit(`Updated assignees for ${tk.id} (${selected.length} members)`);
+      saveState();
+      closeModal('assignModal');
+      renderAll();
+      showToast(`✅ ${tk.id}: ${selected.length} members assigned!`, 'emerald');
+    }
+
+    /* ===========================================================
+       7. CPM / PERT ENGINE (SHARED WITH GANTT)
+       =========================================================== */
+    function computeCPM() {
+      const res = {};
+      state.tasks.forEach(tk => {
+        const te = Math.round(((tk.o + 4 * tk.m + tk.p) / 6) * 10) / 10;
+        const sd = (tk.p - tk.o) / 6;
+        res[tk.id] = { ...tk, te, var: sd * sd, es: 0, ef: 0, ls: 0, lf: 0, slack: 0, crit: false };
+      });
+      state.tasks.forEach(tk => {
+        const r = res[tk.id];
+        r.es = r.deps.length ? Math.max(...r.deps.map(d => res[d].ef)) : 0;
+        r.ef = Math.round((r.es + r.te) * 10) / 10;
+      });
+      const totalDuration = Math.max(...Object.values(res).map(r => r.ef));
+      [...state.tasks].reverse().forEach(tk => {
+        const r = res[tk.id];
+        const children = state.tasks.filter(c => c.deps.includes(tk.id));
+        r.lf = children.length ? Math.min(...children.map(c => res[c.id].ls)) : totalDuration;
+        r.ls = Math.round((r.lf - r.te) * 10) / 10;
+        r.slack = Math.max(0, Math.round((r.ls - r.es) * 10) / 10);
+        r.crit = r.slack <= 0.2;
+      });
+      const critVar = Object.values(res).filter(r => r.crit).reduce((a, b) => a + b.var, 0);
+      return {
+        nodes: res,
+        totalDuration: Math.round(totalDuration),
+        sigma: Math.round(Math.sqrt(critVar) * 10) / 10,
+        critCount: Object.values(res).filter(r => r.crit).length,
+        maxFloat: Math.round(Math.max(...Object.values(res).map(r => r.slack)))
+      };
+    }
+
+    function renderTagPills(tags, extraCrit = false) {
+      const list = extraCrit && !tags.includes('CRITICAL') ? [...tags, 'CRITICAL'] : tags;
+      return list.map(tg => `<span class="tag tag-${tg}">${tg}</span>`).join(' ');
+    }
+
+    /* ===========================================================
+       8. TAB 1: DASHBOARD
+       =========================================================== */
+    function getActiveSeqTask() {
+      return state.tasks.find(x => x.track === 'SEQ' && x.status !== 'completed') || state.tasks[state.tasks.length - 1];
+    }
+
+    function renderDashboard(cpm) {
+      const hero = getActiveSeqTask();
+      const parActive = state.tasks.filter(x => x.track === 'PAR' && x.status !== 'completed');
+
+      document.getElementById('heroTags').innerHTML = `<span class="tag tag-SEQ">${hero.id}</span> ` + renderTagPills(hero.tags, cpm.nodes[hero.id].crit);
+      document.getElementById('heroTitle').textContent = `${hero.id}: ${t(hero.title)}`;
+      document.getElementById('heroDesc').textContent = t(hero.desc);
+      document.getElementById('heroSeqInfo').textContent = `${hero.id}: ${(hero.assignees || []).map(getMemberLabel).join(', ')}`;
+      document.getElementById('heroParInfo').textContent = parActive.length ? parActive.map(p => `${p.id}: ${t(p.title)}`).join(' • ') : 'All Parallel Tracks Completed!';
+
+      const total = state.tasks.length;
+      const done = state.tasks.filter(x => x.status === 'completed').length;
+      const inprog = state.tasks.filter(x => x.status === 'inprogress').length;
+      const blocked = state.tasks.filter(x => x.status === 'blocked').length;
+      const notst = total - done - inprog - blocked;
+      const pct = Math.round((done / total) * 100);
+
+      document.getElementById('kpiPct').textContent = pct;
+      document.getElementById('kpiProgSub').textContent = `${done} / ${total} Completed`;
+      document.getElementById('kpiCurDay').textContent = state.currentDay;
+      document.getElementById('kpiTotDays').textContent = cpm.totalDuration;
+      document.getElementById('kpiDocsVal').textContent = state.docs.filter(d => d.status === 'Verified').length;
+      document.getElementById('kpiCritVal').textContent = Object.values(cpm.nodes).filter(n => n.crit && n.status !== 'completed').length;
+      const ab = document.getElementById('auditCountBadge');
+      if (ab) ab.textContent = state.auditLog.length;
+
+      // Doughnut SVG Chart
+      const r = 44, circ = 2 * Math.PI * r;
+      const segs = [
+        { lbl: { mr: 'पूर्ण (Completed)', en: 'Completed' }, cnt: done, col: '#00ff9d' },
+        { lbl: { mr: 'सुरू (In Progress)', en: 'In Progress' }, cnt: inprog, col: '#00f0ff' },
+        { lbl: { mr: 'बाकी (Not Started)', en: 'Not Started' }, cnt: notst, col: '#475569' },
+        { lbl: { mr: 'अडलेले (Blocked)', en: 'Blocked' }, cnt: blocked, col: '#ff2a6d' }
+      ];
+      let offset = 0;
+      let svgHtml = `<circle cx="60" cy="60" r="${r}" fill="none" stroke="#1e293b" stroke-width="14"/>`;
+      segs.forEach(s => {
+        if (!s.cnt) return;
+        const dash = (s.cnt / total) * circ;
+        svgHtml += `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${s.col}" stroke-width="14" stroke-dasharray="${dash} ${circ - dash}" stroke-dashoffset="${-offset}"/>`;
+        offset += dash;
+      });
+      svgHtml += `<text x="60" y="65" text-anchor="middle" fill="#fff" font-size="18" font-weight="800" transform="rotate(90 60 60)">${pct}%</text>`;
+      document.getElementById('doughnutSvg').innerHTML = svgHtml;
+      document.getElementById('doughnutLegend').innerHTML = segs.map(s =>
+        `<div class="flex justify-between items-center text-sm mb-2">
+          <span class="flex items-center gap-2"><span style="width:11px;height:11px;border-radius:50%;background:${s.col};display:inline-block;"></span>${t(s.lbl)}</span>
+          <b>${s.cnt}</b>
+        </div>`
+      ).join('');
+
+      // Phase Progress Bars
+      document.getElementById('phaseBars').innerHTML = state.tasks.map(tk => {
+        const subDone = tk.sub.filter(x => x.done).length;
+        const p = tk.status === 'completed' ? 100 : (tk.sub.length ? Math.round((subDone / tk.sub.length) * 100) : (tk.status === 'inprogress' ? 50 : 0));
+        const col = tk.status === 'completed' ? 'var(--emerald)' : (cpm.nodes[tk.id].crit ? 'var(--pink)' : 'var(--cyan)');
+        return `<div class="mb-2">
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-bold">${tk.id}: ${t(tk.title).slice(0, 38)}</span>
+            <span style="color:${col};font-weight:800;">${p}%</span>
+          </div>
+          <div style="height:7px;background:#1e293b;border-radius:99px;overflow:hidden;">
+            <div style="width:${p}%;height:100%;background:${col};transition:width 0.35s;"></div>
+          </div>
+        </div>`;
+      }).join('');
+
+      // Legal Route Controls & Spotlight
+      document.getElementById('lhReg').value = state.legal.reg;
+      document.getElementById('lhLayout').value = state.legal.layout;
+      document.getElementById('lhDecl').value = state.legal.decl;
+      renderLegalAdvice();
+      renderSpotlight();
+    }
+
+    function updateLegalRoute() {
+      state.legal.reg = document.getElementById('lhReg').value;
+      state.legal.layout = document.getElementById('lhLayout').value;
+      state.legal.decl = document.getElementById('lhDecl').value;
+      saveState();
+      renderLegalAdvice();
+    }
+
+    function renderLegalAdvice() {
+      const { reg, layout, decl } = state.legal;
+      let msg = '';
+      if (reg === 'yes') {
+        msg = '✅ <b>नोंदणी पूर्ण आहे:</b> आता आर्थिक (P1), तांत्रिक (P2) व Conveyance (P3) हँडओव्हरवर लक्ष केंद्रित करा.';
+      } else if (decl === 'yes') {
+        msg = '⚠️ <b>MAOA Declaration आढळले:</b> CHS Form Y-1 दाखल करू नका! वकिलांकडून Apartment Owners Association प्रक्रिया तपासा.';
+      } else if (decl === 'unknown' || layout === 'unknown') {
+        msg = '🚧 <b>GATE-1 थांबा (Hold):</b> आधी बिल्डरकडून MahaRERA, मंजूर लेआउट (A व B) आणि MAOA Declaration ची लेखी खात्री करा, मगच नोंदणी अर्ज भरा.';
+      } else if (layout === 'separate') {
+        msg = '🏢 <b>वेगळे लेआउट:</b> बिल्डिंग A व B साठी स्वतंत्र सोसायटी आणि सामायिक सुविधांसाठी Federation / Apex Body चा सल्ला वकिलांकडून घ्या.';
+      } else {
+        msg = '🟢 <b>CHS मार्ग योग्य दिसतो:</b> वकिलांच्या लेखी अभिप्रायानंतर प्रमोटर्स मीटिंग (S2) आणि Form Y-1 (S3–S5) प्रक्रिया सुरू करा.';
+      }
+      document.getElementById('legalAdviceBox').innerHTML = `<div class="text-sm">${msg}</div>`;
+    }
+
+    function renderSpotlight() {
+      const tip = TIPS_DATA[spotlightIdx % TIPS_DATA.length];
+      const badgeCls = tip.type === 'TRAP' ? 'tag-CRITICAL' : (tip.type === 'TRICK' ? 'tag-PAR' : 'tag-FINANCE');
+      const icon = tip.type === 'TRAP' ? '⚠️' : (tip.type === 'TRICK' ? '🎯' : '💡');
+      document.getElementById('spotlightContent').innerHTML = `
+        <div class="flex items-center gap-2 mb-2">
+          <span class="tag ${badgeCls}">${icon} ${tip.type}</span>
+          <span class="tag tag-${tip.tag}">${tip.tag}</span>
+        </div>
+        <div class="font-bold text-base mb-2">${t(tip.title)}</div>
+        <p class="text-sm t-muted">${t(tip.desc)}</p>
+      `;
+    }
+
+    function nextSpotlight() {
+      spotlightIdx = (spotlightIdx + 1) % TIPS_DATA.length;
+      renderSpotlight();
+    }
+
+    function jumpToHeroTask() {
+      const hero = getActiveSeqTask();
+      switchTab('roadmap');
+      setTimeout(() => focusTaskCard(hero.id), 120);
+    }
+
+    function markHeroDone() {
+      if (!requireAdmin()) return;
+      const hero = getActiveSeqTask();
+      hero.status = 'completed';
+      hero.sub.forEach(s => s.done = true);
+      logAudit(`Marked ${hero.id} as Completed from Dashboard`);
+      saveState();
+      renderAll();
+      showToast(`✅ ${hero.id} पूर्ण झाले म्हणून नोंदवले!`, 'emerald');
+    }
+
+    /* ===========================================================
+       9. TAB 2: ROADMAP & SEQUENTIAL ARROW FLOW
+       =========================================================== */
+    function renderRoadmap(cpm) {
+      // Arrow Flow SVG
+      const seqIds = ['S0', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S10'];
+      const parIds = ['P1', 'P2', 'P3'];
+      const pos = {};
+      seqIds.forEach((id, i) => { pos[id] = { x: 20 + i * 136, y: 40 }; });
+      parIds.forEach((id, i) => { pos[id] = { x: 260 + i * 240, y: 185 }; });
+
+      let svg = `<defs>
+        <marker id="arrCyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#00f0ff"/></marker>
+        <marker id="arrPink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff2a6d"/></marker>
+        <marker id="arrViolet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a855f7"/></marker>
+      </defs>`;
+
+      // Sequential edges
+      for (let i = 0; i < seqIds.length - 1; i++) {
+        const a = pos[seqIds[i]], b = pos[seqIds[i + 1]];
+        const crit = cpm.nodes[seqIds[i]].crit && cpm.nodes[seqIds[i + 1]].crit;
+        svg += `<line x1="${a.x + 110}" y1="${a.y + 34}" x2="${b.x - 4}" y2="${b.y + 34}" class="${crit ? 'flow-arrow-crit' : 'flow-arrow-seq'}" marker-end="url(#${crit ? 'arrPink' : 'arrCyan'})"/>`;
+      }
+      // Parallel fork from S1 & merge into S10
+      parIds.forEach(pid => {
+        const p = pos[pid], s1 = pos['S1'], s10 = pos['S10'];
+        svg += `<path d="M ${s1.x + 55} ${s1.y + 70} C ${s1.x + 55} 150, ${p.x + 80} 135, ${p.x + 80} ${p.y - 4}" fill="none" class="flow-arrow-par" marker-end="url(#arrViolet)"/>`;
+        svg += `<path d="M ${p.x + 170} ${p.y + 34} C ${s10.x + 40} ${p.y + 34}, ${s10.x + 55} 150, ${s10.x + 55} ${s10.y + 72}" fill="none" class="flow-arrow-par" marker-end="url(#arrViolet)"/>`;
+      });
+
+      // Draw Nodes
+      state.tasks.forEach(tk => {
+        const p = pos[tk.id];
+        const w = tk.track === 'PAR' ? 175 : 110;
+        const n = cpm.nodes[tk.id];
+        const stroke = tk.status === 'completed' ? '#00ff9d' : (n.crit ? '#ff2a6d' : (tk.track === 'PAR' ? '#a855f7' : '#00f0ff'));
+        const fill = tk.status === 'completed' ? 'rgba(0,255,157,0.14)' : '#0d1526';
+        svg += `<g style="cursor:pointer;" onclick="focusTaskCard('${tk.id}')">
+          <rect x="${p.x}" y="${p.y}" width="${w}" height="68" rx="11" fill="${fill}" stroke="${stroke}" stroke-width="2.2"/>
+          <text x="${p.x + 10}" y="${p.y + 22}" fill="${stroke}" font-size="13" font-weight="800">${tk.id} (${n.te}d)</text>
+          <text x="${p.x + 10}" y="${p.y + 42}" fill="#f1f5f9" font-size="11" font-weight="700">${t(tk.title).slice(0, tk.track === 'PAR' ? 24 : 14)}…</text>
+          <text x="${p.x + 10}" y="${p.y + 58}" fill="#94a3b8" font-size="10">${tk.status.toUpperCase()} • ${(tk.assignees || []).length}👥</text>
+        </g>`;
+      });
+      document.getElementById('arrowFlowSvg').innerHTML = svg;
+
+      // Filter Chips
+      const allTags = ['ALL', 'SEQ', 'PAR', 'LEGAL', 'FINANCE', 'TECH', 'GOV', 'HANDOVER', 'CRITICAL'];
+      document.getElementById('roadmapFilters').innerHTML = allTags.map(tg =>
+        `<button class="filter-chip ${roadmapTagFilter === tg ? 'active' : ''}" onclick="roadmapTagFilter='${tg}';renderRoadmap(computeCPM())">${tg}</button>`
+      ).join('');
+
+      const filterFn = tk => roadmapTagFilter === 'ALL' || tk.tags.includes(roadmapTagFilter) || (roadmapTagFilter === 'CRITICAL' && cpm.nodes[tk.id].crit);
+      const cardHtml = tk => {
+        const n = cpm.nodes[tk.id];
+        const borderCls = tk.status === 'completed' ? 'b-emerald' : (n.crit ? 'b-pink' : (tk.track === 'PAR' ? 'b-violet' : 'b-cyan'));
+        const chips = (tk.assignees || []).map(id => `<span class="member-chip">👤 ${getMemberLabel(id)}</span>`).join('');
+        const subs = tk.sub.map((s, idx) =>
+          `<label class="flex items-center gap-2 text-sm mt-2" style="cursor:pointer;">
+            <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSubtask('${tk.id}', ${idx}, this.checked)" />
+            <span style="${s.done ? 'text-decoration:line-through;color:var(--dim);' : ''}">${t(s)}</span>
+          </label>`
+        ).join('');
+        const cCol = tk.callout.type === 'TRAP' ? 'rgba(255,42,109,0.12)' : (tk.callout.type === 'TRICK' ? 'rgba(168,85,247,0.14)' : 'rgba(0,255,157,0.1)');
+        return `<div id="task-card-${tk.id}" class="card ${borderCls}">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="tag tag-${tk.track}">${tk.id}</span>
+              ${renderTagPills(tk.tags, n.crit)}
+            </div>
+            <select class="text-xs" style="padding:6px 10px;" onchange="changeTaskStatus('${tk.id}', this.value)">
+              <option value="notstarted" ${tk.status === 'notstarted' ? 'selected' : ''}>Not Started</option>
+              <option value="inprogress" ${tk.status === 'inprogress' ? 'selected' : ''}>In Progress</option>
+              <option value="completed" ${tk.status === 'completed' ? 'selected' : ''}>Completed</option>
+              <option value="blocked" ${tk.status === 'blocked' ? 'selected' : ''}>Blocked</option>
+            </select>
+          </div>
+          <h4 class="font-bold text-base mb-1">${t(tk.title)}</h4>
+          <p class="text-sm t-muted mb-2">${t(tk.desc)}</p>
+          <div class="text-xs t-cyan mb-2">⏱️ Day ${Math.round(n.es)} ➔ Day ${Math.round(n.ef)} (${n.te}d) • Slack: ${n.slack}d</div>
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            ${chips || '<span class="text-xs t-dim">No members assigned</span>'}
+            <button class="btn btn-sm btn-violet" onclick="openAssignModal('${tk.id}')">+ सदस्य जोडा</button>
+          </div>
+          <div class="card-inner mb-2">${subs}</div>
+          <div class="card-inner text-xs" style="background:${cCol};">${t(tk.callout)}</div>
+        </div>`;
+      };
+
+      document.getElementById('seqCards').innerHTML = state.tasks.filter(x => x.track === 'SEQ' && filterFn(x)).map(cardHtml).join('') || '<div class="t-dim text-sm">No matching sequential tasks.</div>';
+      document.getElementById('parCards').innerHTML = state.tasks.filter(x => x.track === 'PAR' && filterFn(x)).map(cardHtml).join('') || '<div class="t-dim text-sm">No matching parallel tasks.</div>';
+    }
+
+    function focusTaskCard(id) {
+      const el = document.getElementById('task-card-' + id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.remove('highlight-pulse');
+        void el.offsetWidth;
+        el.classList.add('highlight-pulse');
+      }
+    }
+
+    function changeTaskStatus(id, val) {
+      if (!requireAdmin()) { renderAll(); return; }
+      const tk = state.tasks.find(x => x.id === id);
+      if (tk) {
+        tk.status = val;
+        if (val === 'completed') tk.sub.forEach(s => s.done = true);
+        logAudit(`Changed ${id} status to ${val}`);
+        saveState();
+        renderAll();
+      }
+    }
+
+    function toggleSubtask(id, idx, done) {
+      if (!requireAdmin()) { renderAll(); return; }
+      const tk = state.tasks.find(x => x.id === id);
+      if (tk && tk.sub[idx]) {
+        tk.sub[idx].done = done;
+        if (tk.sub.every(s => s.done)) tk.status = 'completed';
+        else if (tk.sub.some(s => s.done) && tk.status === 'notstarted') tk.status = 'inprogress';
+        logAudit(`Updated checklist item on ${id}`);
+        saveState();
+        renderAll();
+      }
+    }
+
+    /* ===========================================================
+       10. TAB 3: INTERACTIVE GANTT CHART
+       =========================================================== */
+    function setCurrentDay(val) {
+      state.currentDay = Number(val);
+      document.getElementById('ganttDayLabel').textContent = state.currentDay;
+      saveState();
+      const cpm = computeCPM();
+      document.getElementById('kpiCurDay').textContent = state.currentDay;
+      renderGantt(cpm);
+    }
+
+    function renderGantt(cpm) {
+      document.getElementById('ganttDaySlider').value = state.currentDay;
+      document.getElementById('ganttDayLabel').textContent = state.currentDay;
+
+      const tags = ['ALL', 'SEQ', 'PAR', 'LEGAL', 'FINANCE', 'TECH', 'CRITICAL'];
+      document.getElementById('ganttFilters').innerHTML = tags.map(tg =>
+        `<button class="filter-chip ${ganttTagFilter === tg ? 'active' : ''}" onclick="ganttTagFilter='${tg}';renderGantt(computeCPM())">${tg}</button>`
+      ).join('');
+
+      const maxD = Math.max(cpm.totalDuration + 10, state.currentDay + 10, 120);
+      const todayPct = Math.min(100, (state.currentDay / maxD) * 100);
+      const list = state.tasks.filter(tk => ganttTagFilter === 'ALL' || tk.tags.includes(ganttTagFilter) || (ganttTagFilter === 'CRITICAL' && cpm.nodes[tk.id].crit));
+
+      let html = `<div class="gantt-row" style="background:rgba(0,240,255,0.06);font-weight:800;font-size:0.82rem;padding:0 8px;">
+        <div>Task / Phase</div>
+        <div class="flex justify-between t-dim"><span>Day 0</span><span>Day ${Math.round(maxD * 0.25)}</span><span>Day ${Math.round(maxD * 0.5)}</span><span>Day ${Math.round(maxD * 0.75)}</span><span>Day ${maxD}</span></div>
+      </div>`;
+
+      list.forEach(tk => {
+        const n = cpm.nodes[tk.id];
+        const left = (n.es / maxD) * 100;
+        const width = Math.max(3, (n.te / maxD) * 100);
+        const col = tk.status === 'completed' ? '#00ff9d' : (n.crit ? '#ff2a6d' : (tk.track === 'PAR' ? '#a855f7' : '#00f0ff'));
+        const fillPct = tk.status === 'completed' ? 100 : (tk.status === 'inprogress' ? 50 : 0);
+        html += `<div class="gantt-row">
+          <div style="padding:6px 8px;">
+            <div class="font-bold text-xs">${tk.id}: ${t(tk.title).slice(0, 32)}</div>
+            <div class="text-xs t-dim">${(tk.assignees || []).length}👥 • Slack ${n.slack}d</div>
+          </div>
+          <div class="gantt-track">
+            <div class="gantt-today" style="left:${todayPct}%;"></div>
+            <div class="gantt-bar" style="left:${left}%;width:${width}%;background:${col}33;border:1.5px solid ${col};" onclick="showGanttTip('${tk.id}')">
+              <div class="gantt-bar-fill" style="width:${fillPct}%;background:${col};"></div>
+              <span>${tk.id} (${n.te}d)</span>
+            </div>
+            ${tk.milestone ? `<div class="gantt-diamond" style="left:calc(${left + width}% - 7px);" title="${tk.milestone}"></div>` : ''}
+          </div>
+        </div>`;
+      });
+      document.getElementById('ganttChartBody').innerHTML = html;
+    }
+
+    function showGanttTip(id) {
+      const cpm = computeCPM();
+      const n = cpm.nodes[id];
+      const names = (n.assignees || []).map(getMemberLabel).join(', ') || 'None';
+      document.getElementById('ganttTooltipBox').innerHTML = `
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-1">
+          <b class="t-cyan">${n.id}: ${t(n.title)}</b>
+          ${renderTagPills(n.tags, n.crit)}
+        </div>
+        <div class="text-xs t-muted">ES: Day ${n.es} | EF: Day ${n.ef} | Duration (T_E): ${n.te}d | Slack: ${n.slack}d | Status: <b>${n.status}</b></div>
+        <div class="text-xs t-emerald mt-2">👥 Assigned: ${names}</div>
+      `;
+    }
+
+    /* ===========================================================
+       11. TAB 4: CPM / PERT LAB
+       =========================================================== */
+    function renderCPM(cpm) {
+      document.getElementById('cpmTot').textContent = cpm.totalDuration;
+      document.getElementById('cpmSig').textContent = cpm.sigma;
+      document.getElementById('cpmCritCnt').textContent = cpm.critCount;
+      document.getElementById('cpmFloat').textContent = cpm.maxFloat;
+
+      const coords = {
+        S0: [20, 155], S1: [155, 155], S2: [305, 45], S3: [445, 45], S4: [585, 45], S5: [725, 45], S6: [865, 45],
+        P1: [445, 175], P2: [445, 255], P3: [445, 325], S10: [945, 195]
+      };
+      let svg = `<defs>
+        <marker id="cPink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff2a6d"/></marker>
+        <marker id="cCyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#00f0ff"/></marker>
+      </defs>`;
+
+      state.tasks.forEach(tk => {
+        const [tx, ty] = coords[tk.id];
+        tk.deps.forEach(dep => {
+          const [fx, fy] = coords[dep];
+          const crit = cpm.nodes[dep].crit && cpm.nodes[tk.id].crit;
+          svg += `<line x1="${fx + 105}" y1="${fy + 28}" x2="${tx - 4}" y2="${ty + 28}" class="${crit ? 'flow-arrow-crit' : 'flow-arrow-seq'}" marker-end="url(#${crit ? 'cPink' : 'cCyan'})"/>`;
+        });
+      });
+
+      state.tasks.forEach(tk => {
+        const [x, y] = coords[tk.id];
+        const n = cpm.nodes[tk.id];
+        const col = n.crit ? '#ff2a6d' : (tk.track === 'PAR' ? '#a855f7' : '#00f0ff');
+        svg += `<g style="cursor:pointer;" onclick="selectedCpmId='${tk.id}';renderCpmInfo(computeCPM())">
+          <rect x="${x}" y="${y}" width="108" height="56" rx="10" fill="#0d1526" stroke="${col}" stroke-width="${selectedCpmId === tk.id ? 3 : 1.8}"/>
+          <text x="${x + 8}" y="${y + 19}" fill="${col}" font-size="12" font-weight="800">${tk.id} • ${n.te}d</text>
+          <text x="${x + 8}" y="${y + 35}" fill="#f1f5f9" font-size="10">ES:${Math.round(n.es)} EF:${Math.round(n.ef)}</text>
+          <text x="${x + 8}" y="${y + 49}" fill="#94a3b8" font-size="10">Slack: ${n.slack}d</text>
+        </g>`;
+      });
+      document.getElementById('cpmSvg').innerHTML = svg;
+      renderCpmInfo(cpm);
+
+      document.getElementById('pertSliders').innerHTML = state.tasks.map(tk => {
+        const n = cpm.nodes[tk.id];
+        return `<div class="card-inner">
+          <div class="flex justify-between text-xs font-bold mb-2">
+            <span class="${n.crit ? 't-pink' : 't-cyan'}">${tk.id}: ${t(tk.title).slice(0, 26)}</span>
+            <span>T_E = ${n.te}d</span>
+          </div>
+          <div class="text-xs t-dim">Most Likely (M): <b>${tk.m}d</b> (O:${tk.o}, P:${tk.p})</div>
+          <input type="range" min="${tk.o}" max="${tk.p}" value="${tk.m}" class="w-full mt-2" oninput="updatePertM('${tk.id}', this.value)" />
+        </div>`;
+      }).join('');
+    }
+
+    function renderCpmInfo(cpm) {
+      const n = cpm.nodes[selectedCpmId] || cpm.nodes['S1'];
+      document.getElementById('cpmNodeInfo').innerHTML = `
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <b class="t-cyan">${n.id}: ${t(n.title)}</b>
+          ${renderTagPills(n.tags, n.crit)}
+        </div>
+        <div class="text-xs t-muted mt-2">O=${n.o}d, M=${n.m}d, P=${n.p}d ➔ <b>T_E=${n.te}d</b> | ES=${n.es}d, EF=${n.ef}d, LS=${n.ls}d, LF=${n.lf}d | <b>Slack=${n.slack}d</b></div>
+      `;
+    }
+
+    function updatePertM(id, val) {
+      const tk = state.tasks.find(x => x.id === id);
+      if (tk) {
+        tk.m = Number(val);
+        saveState();
+        const cpm = computeCPM();
+        renderCPM(cpm);
+        renderGantt(cpm);
+        document.getElementById('kpiTotDays').textContent = cpm.totalDuration;
+      }
+    }
+
+    function applyScenario(type) {
+      const base = { S0: 7, S1: 10, S2: 10, S3: 18, S4: 12, S5: 28, S6: 18, P1: 40, P2: 32, P3: 42, S10: 15 };
+      state.tasks.forEach(tk => {
+        let v = base[tk.id] || tk.m;
+        if (type === 'builder' && (tk.id === 'S1' || tk.id === 'P1')) v += 20;
+        if (type === 'fast' && (tk.id === 'S3' || tk.id === 'S5')) v = Math.max(tk.o, v - 8);
+        if (type === 'tech' && tk.id === 'P2') v += 15;
+        tk.m = Math.min(tk.p, Math.max(tk.o, v));
+      });
+      saveState();
+      renderAll();
+      showToast(`⚡ Applied Scenario: ${type.toUpperCase()}`, 'cyan');
+    }
+
+    /* ===========================================================
+       12. TAB 5: FINANCE, BOREWELL & DOCUMENT VAULT
+       =========================================================== */
+    function renderFinance() {
+      const f = state.finance;
+      document.getElementById('fOpen').value = f.open;
+      document.getElementById('fMaint').value = f.maint;
+      document.getElementById('fUnsold').value = f.unsold;
+      document.getElementById('fInt').value = f.int;
+      document.getElementById('fExp').value = f.exp;
+      document.getElementById('fBank').value = f.bank;
+      calcFinUI();
+
+      const b = state.borewell;
+      document.getElementById('bwBudget').value = b.budget;
+      document.getElementById('bwColl').value = b.coll;
+      document.getElementById('bwSpent').value = b.spent;
+      document.getElementById('bwLab').value = b.lab;
+      calcBorewellUI();
+      renderDocs();
+    }
+
+    function updateFin() {
+      if (!requireAdmin()) { renderFinance(); return; }
+      state.finance = {
+        open: Number(document.getElementById('fOpen').value) || 0,
+        maint: Number(document.getElementById('fMaint').value) || 0,
+        unsold: Number(document.getElementById('fUnsold').value) || 0,
+        int: Number(document.getElementById('fInt').value) || 0,
+        exp: Number(document.getElementById('fExp').value) || 0,
+        bank: Number(document.getElementById('fBank').value) || 0
+      };
+      saveState();
+      calcFinUI();
+    }
+
+    function calcFinUI() {
+      const f = state.finance;
+      const expected = f.open + f.maint + f.unsold + f.int - f.exp;
+      const diff = f.bank - expected;
+      const fmt = n => '₹' + n.toLocaleString('en-IN');
+      document.getElementById('fExpClose').textContent = fmt(expected);
+      document.getElementById('fActBank').textContent = fmt(f.bank);
+      const vEl = document.getElementById('fVar');
+      vEl.textContent = (diff >= 0 ? '+' : '') + fmt(diff);
+      vEl.className = diff === 0 ? 't-emerald' : (diff < 0 ? 't-pink' : 't-amber');
+      const st = document.getElementById('reconStatus');
+      st.className = 'tag ' + (diff === 0 ? 'tag-FINANCE' : 'tag-CRITICAL');
+      st.textContent = diff === 0 ? '✅ RECONCILED' : (diff < 0 ? '⚠️ SHORTFALL' : '⚠️ SURPLUS / CHECK');
+    }
+
+    function updateBorewell() {
+      if (!requireAdmin()) { renderFinance(); return; }
+      state.borewell = {
+        budget: Number(document.getElementById('bwBudget').value) || 0,
+        coll: Number(document.getElementById('bwColl').value) || 0,
+        spent: Number(document.getElementById('bwSpent').value) || 0,
+        lab: document.getElementById('bwLab').value
+      };
+      saveState();
+      calcBorewellUI();
+    }
+
+    function calcBorewellUI() {
+      const b = state.borewell;
+      const bal = b.coll - b.spent;
+      const fmt = n => '₹' + n.toLocaleString('en-IN');
+      document.getElementById('bwSummary').innerHTML = `
+        <div class="flex justify-between"><span>Balance in Borewell Account:</span><b class="${bal >= 0 ? 't-emerald' : 't-pink'}">${fmt(bal)}</b></div>
+        <div class="flex justify-between mt-2"><span>Budget Remaining:</span><b class="t-cyan">${fmt(b.budget - b.spent)}</b></div>
+        <div class="flex justify-between mt-2"><span>Water Quality Status:</span><b class="t-amber">${b.lab}</b></div>
+      `;
+    }
+
+    function renderDocs() {
+      const tags = ['ALL', 'LEGAL', 'FINANCE', 'TECH', 'HANDOVER'];
+      document.getElementById('docFilters').innerHTML = tags.map(tg =>
+        `<button class="filter-chip ${docTagFilter === tg ? 'active' : ''}" onclick="docTagFilter='${tg}';renderDocs()">${tg}</button>`
+      ).join('');
+
+      document.getElementById('docGrid').innerHTML = state.docs
+        .filter(d => docTagFilter === 'ALL' || d.tags.includes(docTagFilter))
+        .map(d => `<div class="card-inner flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <div class="flex items-center gap-2 mb-1"><b class="text-xs t-cyan">${d.id}</b> ${renderTagPills(d.tags)}</div>
+            <div class="text-sm font-bold">${t(d.name)}</div>
+          </div>
+          <select class="text-xs" style="padding:6px 10px;" onchange="changeDocStatus('${d.id}', this.value)">
+            ${['Pending', 'Requested', 'Received', 'Verified'].map(st => `<option value="${st}" ${d.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+          </select>
+        </div>`).join('');
+    }
+
+    function changeDocStatus(id, val) {
+      if (!requireAdmin()) { renderDocs(); return; }
+      const d = state.docs.find(x => x.id === id);
+      if (d) {
+        d.status = val;
+        logAudit(`Updated Document ${id} to ${val}`);
+        saveState();
+        renderAll();
+      }
+    }
+
+    /* ===========================================================
+       13. TAB 6: TIPS, TRICKS & TRAPS
+       =========================================================== */
+    function renderTips() {
+      const types = ['ALL', 'TRAP', 'TRICK', 'TIP'];
+      const tags = ['ALL', 'LEGAL', 'FINANCE', 'TECH', 'GOV', 'HANDOVER'];
+      document.getElementById('tipsTypeFilters').innerHTML = types.map(tp =>
+        `<button class="filter-chip ${tipsTypeFilter === tp ? 'active' : ''}" onclick="tipsTypeFilter='${tp}';renderTips()">${tp}</button>`
+      ).join('');
+      document.getElementById('tipsTagFilters').innerHTML = tags.map(tg =>
+        `<button class="filter-chip ${tipsTagFilter === tg ? 'active' : ''}" onclick="tipsTagFilter='${tg}';renderTips()">${tg}</button>`
+      ).join('');
+
+      document.getElementById('tipsGrid').innerHTML = TIPS_DATA
+        .filter(x => (tipsTypeFilter === 'ALL' || x.type === tipsTypeFilter) && (tipsTagFilter === 'ALL' || x.tag === tipsTagFilter))
+        .map(x => {
+          const bCls = x.type === 'TRAP' ? 'b-pink' : (x.type === 'TRICK' ? 'b-violet' : 'b-emerald');
+          const tCls = x.type === 'TRAP' ? 'tag-CRITICAL' : (x.type === 'TRICK' ? 'tag-PAR' : 'tag-FINANCE');
+          return `<div class="card ${bCls}">
+            <div class="flex items-center gap-2 mb-2"><span class="tag ${tCls}">${x.type}</span><span class="tag tag-${x.tag}">${x.tag}</span></div>
+            <h4 class="font-bold text-base mb-2">${t(x.title)}</h4>
+            <p class="text-sm t-muted">${t(x.desc)}</p>
+          </div>`;
+        }).join('');
+    }
+
+    /* ===========================================================
+       14. TAB 7: TEAM & MULTI-MEMBER DELEGATION
+       =========================================================== */
+    function renderTeam() {
+      document.getElementById('committeeGrid').innerHTML = COMMITTEE_MEMBERS.map(m => {
+        const assigned = state.tasks.filter(tk => (tk.assignees || []).includes(m.id));
+        const bCls = m.group === 'Office Bearer' ? 'b-cyan' : (m.group === 'Co-opt' ? 'b-amber' : '');
+        return `<div class="card-inner ${bCls}">
+          <div class="flex justify-between items-center mb-1">
+            <b class="text-sm">${currentLang === 'en' ? m.en : m.mr}</b>
+            <span class="tag tag-GOV">${assigned.length} Tasks</span>
+          </div>
+          <div class="text-xs t-cyan mb-2">${currentLang === 'en' ? m.roleEn : m.roleMr}</div>
+          <div class="flex flex-wrap gap-2">${assigned.map(a => `<span class="tag tag-${a.track}">${a.id}</span>`).join('') || '<span class="text-xs t-dim">—</span>'}</div>
+        </div>`;
+      }).join('');
+
+      document.getElementById('assignmentMatrix').innerHTML = state.tasks.map(tk => `
+        <div class="card-inner flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <div class="font-bold text-sm"><span class="t-cyan">${tk.id}:</span> ${t(tk.title)}</div>
+            <div class="flex flex-wrap gap-2 mt-2">${(tk.assignees || []).map(id => `<span class="member-chip">👤 ${getMemberLabel(id)}</span>`).join('') || '<span class="text-xs t-dim">Unassigned</span>'}</div>
+          </div>
+          <button class="btn btn-sm btn-violet" onclick="openAssignModal('${tk.id}')">+ सदस्य जोडा</button>
+        </div>
+      `).join('');
+
+      const sel = document.getElementById('waTaskSel');
+      const cur = sel.value || state.tasks[1].id;
+      sel.innerHTML = state.tasks.map(tk => `<option value="${tk.id}" ${tk.id === cur ? 'selected' : ''}>${tk.id}: ${t(tk.title)}</option>`).join('');
+      renderWA();
+    }
+
+    function renderWA() {
+      const id = document.getElementById('waTaskSel').value || 'S1';
+      const dt = document.getElementById('waDate').value || '2026-12-30';
+      const tk = state.tasks.find(x => x.id === id);
+      if (!tk) return;
+      const names = (tk.assignees || []).map(getMemberLabel).join(', ') || 'समिती सदस्य';
+      document.getElementById('waText').value =
+        `📢 *निर्माण ऑरा व्यवस्थापन समिती — कार्यवाटप*\n\n` +
+        `📌 *टप्पा:* ${tk.id} — ${tk.title.mr}\n` +
+        `👥 *जबाबदार सदस्य:* ${names}\n` +
+        `📅 *अंतिम तारीख:* ${dt}\n` +
+        `📝 *तपशील:* ${tk.desc.mr}\n\n` +
+        `कृपया प्रगती कळवावी.\n– श्री विवेक शिंदे (अध्यक्ष, निर्माण ऑरा)`;
+    }
+
+    function copyWA() {
+      const ta = document.getElementById('waText');
+      ta.select();
+      document.execCommand('copy');
+      showToast('📋 व्हॉट्सॲप संदेश कॉपी झाला!', 'emerald');
+    }
+
+    function openWhatsApp() {
+      const txt = encodeURIComponent(document.getElementById('waText').value);
+      window.open(`https://wa.me/?text=${txt}`, '_blank');
+    }
+
+    /* ===========================================================
+       15. TAB 8: MAHARASHTRA LAWS & RULES
+       =========================================================== */
+    function renderLaws() {
+      document.getElementById('lawsAccordionContainer').innerHTML = LAWS_DATA.map(law => `
+        <details class="law-acc" ${law.open ? 'open' : ''}>
+          <summary>
+            <span>${t(law.title)}</span>
+            <span class="tag tag-${law.tag}">${law.tag}</span>
+          </summary>
+          <div class="law-body">
+            <ul>${law.points.map(pt => `<li>${t(pt)}</li>`).join('')}</ul>
+          </div>
+        </details>
+      `).join('');
+    }
+
+    /* ===========================================================
+       16. NAVIGATION, LANGUAGE, VOICE, GLOSSARY, BACKUP & TOASTS
+       =========================================================== */
+    function switchTab(id) {
+      currentTab = id;
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.m-nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      document.getElementById('nav-' + id).classList.add('active');
+      const mBtn = document.getElementById('mnav-' + id) || document.getElementById('mnav-more');
+      if (mBtn) mBtn.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openMoreDrawer() {
+      document.getElementById('moreDrawerModal').classList.add('open');
+    }
+
+    function printAuditReport() {
+      window.print();
+    }
+
+    function toggleFullscreen() {
+      const docEl = document.documentElement;
+      const isFs = document.fullscreenElement || document.webkitFullscreenElement;
+      if (!isFs) {
+        if (docEl.requestFullscreen) docEl.requestFullscreen().catch(() => {});
+        else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+    }
+
+    function syncFsLabel() {
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      const lbl = document.getElementById('fsLabel');
+      if (lbl) lbl.textContent = isFs ? 'बाहेर पडा' : 'पूर्ण स्क्रीन';
+    }
+    document.addEventListener('fullscreenchange', syncFsLabel);
+    document.addEventListener('webkitfullscreenchange', syncFsLabel);
+
+    function setLang(lang) {
+      currentLang = lang;
+      ['mr', 'bi', 'en'].forEach(l => {
+        const b = document.getElementById('lang-' + l);
+        b.className = l === lang ? 'btn btn-sm btn-cyan' : 'btn btn-sm';
+      });
+      renderAll();
+    }
+
+    function speakCurrentScreen() {
+      if (!('speechSynthesis' in window)) { showToast('Voice not supported in this browser.', 'amber'); return; }
+      window.speechSynthesis.cancel();
+      const hero = getActiveSeqTask();
+      const text = currentLang === 'en'
+        ? `Nirman Aura Command Centre. Next priority step is ${hero.id}: ${hero.title.en}. ${hero.desc.en}`
+        : `निर्माण ऑरा कमांड सेंटर. पुढचे महत्त्वाचे पाऊल आहे ${hero.id}: ${hero.title.mr}. ${hero.desc.mr}`;
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = currentLang === 'en' ? 'en-IN' : 'mr-IN';
+      window.speechSynthesis.speak(u);
+      showToast('🔊 Voice Guide playing...', 'emerald');
+    }
+
+    function openGlossary() {
+      document.getElementById('glossaryBody').innerHTML = GLOSSARY_ITEMS.map(g =>
+        `<div class="card-inner"><b class="t-cyan">${g.k}</b><div class="text-sm t-muted mt-1">${t(g)}</div></div>`
+      ).join('');
+      document.getElementById('glossaryModal').classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `nirman_aura_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('💾 Full Backup & Audit Trail exported!', 'cyan');
+    }
+
+    function importBackup(evt) {
+      if (!requireAdmin()) return;
+      const file = evt.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.tasks && parsed.admins) {
+            state = parsed;
+            logAudit('Imported JSON backup');
+            saveState();
+            renderAll();
+            showToast('✅ Backup restored successfully!', 'emerald');
+          }
+        } catch { showToast('❌ Invalid JSON backup file.', 'amber'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function showToast(msg, type = 'emerald') {
+      const box = document.getElementById('toastBox');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.style.borderColor = type === 'amber' ? 'var(--amber)' : (type === 'cyan' ? 'var(--cyan)' : 'var(--emerald)');
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    }
+
+    function renderAll() {
+      applyI18n();
+      updateAuthPill();
+      const cpm = computeCPM();
+      renderDashboard(cpm);
+      renderRoadmap(cpm);
+      renderGantt(cpm);
+      renderCPM(cpm);
+      renderFinance();
+      renderTips();
+      renderTeam();
+      renderLaws();
+    }
+
+    window.onload = function () {
+      initState();
+    };
+  </script>
+</body>
+</html>

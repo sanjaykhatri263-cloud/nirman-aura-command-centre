@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="mr">
 <head>
@@ -452,7 +453,7 @@
       <div class="card b-emerald">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h3 class="font-black text-base t-emerald">🛡️ <span data-i18n="auditTitle">भविष्यकालीन ऑडिट व वैधानिक सुरक्षा कवच (Statutory & Audit Readiness)</span></h3>
-          <span class="tag tag-FINANCE">AUDIT SAFE</span>
+          <span id="immunityScoreBadge" class="tag tag-FINANCE">0 / 7 SAFEGUARDS</span>
         </div>
         <div class="grid g-4 mb-3 text-xs">
           <div class="card-inner"><b>👁️ Read-Only Default:</b><div class="t-muted mt-2">सदस्यांना फक्त पाहण्याची परवानगी; बदल फक्त 5 Admin लॉगिननेच.</div></div>
@@ -460,9 +461,20 @@
           <div class="card-inner"><b>🚧 Gate-1 & Non-Blanket:</b><div class="t-muted mt-2">कायदेशीर पडताळणीशिवाय नोंदणी नाही; अपूर्ण हँडओव्हरवर सही नाही.</div></div>
           <div class="card-inner"><b>💧 Separate Fund Tracking:</b><div class="t-muted mt-2">मेंटेनन्स, कॉर्पस व बोअरवेल निधी पूर्णपणे स्वतंत्र.</div></div>
         </div>
+
+        <!-- 7-Point Committee Immunity & Audit Protection Checklist -->
+        <div class="card-inner mb-3" style="border-color:rgba(0,255,157,0.35);">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <b class="text-sm t-emerald">✅ <span data-i18n="immunityTitle">समिती सुरक्षेचे ७ सुवर्ण नियम (7-Point Committee Immunity Checklist)</span></b>
+            <span class="text-xs t-dim">Admin लॉगिनने टिक करा</span>
+          </div>
+          <div id="immunityChecklistBox" class="grid g-2" style="gap:8px;"></div>
+        </div>
+
         <div class="flex flex-wrap gap-2">
           <button class="btn btn-sm btn-cyan" onclick="exportBackup()">💾 Export Full Backup & Audit Trail (JSON)</button>
           <button class="btn btn-sm btn-emerald" onclick="printAuditReport()">🖨️ Print Audit Report</button>
+          <button class="btn btn-sm btn-amber" onclick="shareImmunityWA()">📲 Share 7 Safeguards (WhatsApp)</button>
         </div>
       </div>
     </section>
@@ -696,6 +708,16 @@
           <div class="card-inner"><b class="t-amber">3. CA Verified Opening Balance</b><div class="mt-2">बिल्डरकडून मिळालेल्या शिल्लक रकमेचे स्वतंत्र CA प्रमाणपत्र व बँक जुळवणी.</div></div>
         </div>
       </div>
+
+      <!-- Future Pitfalls, Disputes & Statutory Audit Precautions (5 Risk Zones) -->
+      <div class="card b-pink mt-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h3 class="font-black text-lg t-pink">🛡️ <span data-i18n="pitfallsTitle">भविष्यातील संभाव्य धोके, वाद व सरकारी ऑडिट आक्षेप (Precautions Guide)</span></h3>
+          <span class="tag tag-CRITICAL">5 RISK ZONES</span>
+        </div>
+        <p class="text-sm t-muted mb-3" data-i18n="pitfallsSub">१ ते ३ वर्षांनी सरकारी ऑडिट किंवा सभासदांच्या वादातून समोर येणाऱ्या अडचणी व त्यावरील आजचे खात्रीशीर उपाय.</p>
+        <div id="pitfallsAccordionContainer"></div>
+      </div>
     </section>
 
     <footer style="text-align:center;margin-top:28px;padding:12px 0 4px;border-top:1px solid rgba(0,240,255,0.14);">
@@ -723,7 +745,7 @@
       </div>
       <div class="grid g-2">
         <button class="btn btn-violet" onclick="closeModal('moreDrawerModal');switchTab('cpm')">⚡ CPM / PERT Lab</button>
-        <button class="btn btn-amber" onclick="closeModal('moreDrawerModal');switchTab('tips')">💡 Tips & Traps (15)</button>
+        <button class="btn btn-amber" onclick="closeModal('moreDrawerModal');switchTab('tips')">💡 Tips & Traps (23)</button>
         <button class="btn btn-cyan" onclick="closeModal('moreDrawerModal');switchTab('laws')">⚖️ Laws & Rules</button>
         <button class="btn btn-emerald" onclick="closeModal('moreDrawerModal');openGlossary()">❓ Glossary</button>
         <button class="btn" onclick="closeModal('moreDrawerModal');openAuthModal()">🔐 Admin Login / Audit</button>
@@ -958,7 +980,7 @@
       bwWarn: { mr: 'बोअरवेलचा पैसा नियमित मेंटेनन्स किंवा कॉर्पस फंडमध्ये कधीही मिसळू नका!', en: 'Never mix Borewell funds with regular Maintenance or Corpus!' },
       docTitle: { mr: '16 प्रमुख कागदपत्रे तपासणी यादी (Master Document Vault)', en: '16-Item Master Document Vault' },
       tipsTitle: { mr: 'टिप्स, स्मार्ट युक्त्या आणि धोकादायक सापळे (Survival Guide)', en: 'Tips, Smart Tricks & Dangerous Traps Survival Guide' },
-      tipsSub: { mr: 'नवख्या सोसायटी कमिटीसाठी महाराष्ट्रातील अनुभवावर आधारित 15 सुवर्ण नियम.', en: '15 Maharashtra-specific survival rules for beginner housing society committees.' },
+      tipsSub: { mr: 'नवख्या सोसायटी कमिटीसाठी महाराष्ट्रातील अनुभवावर आधारित 23 सुवर्ण नियम.', en: '23 Maharashtra-specific survival rules for beginner housing society committees.' },
       teamTitle: { mr: 'निर्माण ऑरा सोसायटी व्यवस्थापन समिती (15 सदस्य)', en: 'Nirman Aura Society Management Committee (15 Members)' },
       teamSub: { mr: 'अध्यक्ष, सचिव, खजिनदार, 10 समिती सदस्य व 2 Co-opt सदस्य — प्रत्येकाकडील कामांची संख्या पहा.', en: 'Chairman, Secretary, Treasurer, 10 Committee Members & 2 Co-opt Members with live workload.' },
       matrixTitle: { mr: 'कार्यवाटप मॅट्रिक्स (Multi-Member Task Assignment)', en: 'Multi-Member Task Assignment Matrix' },
@@ -968,7 +990,10 @@
       lawsTitle: { mr: 'महाराष्ट्र स्थानिक कायदे, 2026 नियम व बिल्डर हँडओव्हर मार्गदर्शिका', en: 'Maharashtra Laws, 2026 Rules & Builder Handover Guide' },
       lawsSub: { mr: 'सोसायटी स्थापना, आर्थिक पारदर्शकता आणि बिल्डरकडून हक्क मिळवण्यासाठी आवश्यक असलेल्या कायद्यांचे सोप्या मराठी व इंग्रजीत सविस्तर विश्लेषण.', en: 'Detailed plain-language legal reference for society formation, financial transparency, and builder handover.' },
       dosTitle: { mr: 'बिल्डरशी बोलताना काय करावे (Do\'s)', en: 'Do\'s When Dealing With Builder' },
-      dontsTitle: { mr: 'बिल्डरशी बोलताना काय टाळावे (Don\'ts)', en: 'Don\'ts When Dealing With Builder' }
+      dontsTitle: { mr: 'बिल्डरशी बोलताना काय टाळावे (Don\'ts)', en: 'Don\'ts When Dealing With Builder' },
+      immunityTitle: { mr: 'समिती सुरक्षेचे ७ सुवर्ण नियम (7-Point Committee Immunity Checklist)', en: '7-Point Committee Immunity & Audit Protection Checklist' },
+      pitfallsTitle: { mr: 'भविष्यातील संभाव्य धोके, वाद व सरकारी ऑडिट आक्षेप (Precautions Guide)', en: 'Future Pitfalls, Disputes & Statutory Audit Precautions' },
+      pitfallsSub: { mr: '१ ते ३ वर्षांनी सरकारी ऑडिट किंवा सभासदांच्या वादातून समोर येणाऱ्या अडचणी व त्यावरील आजचे खात्रीशीर उपाय.', en: 'Preventive safeguards for issues that typically surface 1–3 years later during Statutory Audits or member disputes.' }
     };
 
     function t(obj) {
@@ -992,6 +1017,7 @@
     const DEFAULT_STATE = {
       currentDay: 12,
       legal: { reg: 'no', layout: 'unknown', decl: 'unknown' },
+      immunityChecks: [false, false, false, false, false, false, false],
       admins: [
         { id: 1, key: 'chairman', role: 'अध्यक्ष (Super Admin)', name: 'श्री विवेक शिंदे', enabled: true, isSuper: true, hash: '' },
         { id: 2, key: 'secretary', role: 'सचिव (Secretary)', name: 'श्री जयचंद देसाई', enabled: true, isSuper: false, hash: '' },
@@ -1118,7 +1144,71 @@
       { id: 12, type: 'TIP', tag: 'FINANCE', title: { mr: '24 महिने ॲडव्हान्स व व्याज तपासणी', en: 'Check 24-Month Advance & Bank Interest' }, desc: { mr: 'Agreement नुसार घेतलेल्या ₹3,500/महिना व 24 महिने ॲडव्हान्सवर मिळालेले बँक व्याज सोसायटीच्या खात्यात जमा हवे.', en: 'Verify exact advance maintenance collected per flat and ensure bank interest earned is credited to society funds.' } },
       { id: 13, type: 'TIP', tag: 'GOV', title: { mr: 'Share Certificate 6 महिन्यांत द्या', en: 'Issue Share Certificates Within 6 Months' }, desc: { mr: 'सोसायटी नोंदणी व शेअर अलॉटमेंटनंतर 6 महिन्यांच्या आत सभासदांना Share Certificate देणे आवश्यक आहे.', en: 'Under Maharashtra Model Bye-laws, issue Share Certificates to members within 6 months of allotment.' } },
       { id: 14, type: 'TIP', tag: 'TECH', title: { mr: 'बोअरवेल Yield Test व Lab Report घ्या', en: 'Collect Borewell Yield & Water Quality Lab Report' }, desc: { mr: 'बोअरवेलची खोली, पाण्याचा प्रवाह आणि पिण्यायोग्य पाण्याचा लॅब रिपोर्ट व पंप वॉरंटी फाईलमध्ये ठेवा.', en: 'Archive borewell depth, water yield test, lab potability report, and pump warranty separately.' } },
-      { id: 15, type: 'TIP', tag: 'HANDOVER', title: { mr: 'Vendor Contracts व थकबाकी तपासा', en: 'Audit Vendor Contracts & Pending Dues' }, desc: { mr: 'सिक्युरिटी, हाऊसकीपिंग, लिफ्ट AMC करार ताब्यात घेण्यापूर्वी बिल्डरकडील जुनी देणी बाकी नाहीत याची खात्री करा.', en: 'Before taking over security, housekeeping or lift AMCs, confirm zero unpaid dues from the builder’s period.' } }
+      { id: 15, type: 'TIP', tag: 'HANDOVER', title: { mr: 'Vendor Contracts व थकबाकी तपासा', en: 'Audit Vendor Contracts & Pending Dues' }, desc: { mr: 'सिक्युरिटी, हाऊसकीपिंग, लिफ्ट AMC करार ताब्यात घेण्यापूर्वी बिल्डरकडील जुनी देणी बाकी नाहीत याची खात्री करा.', en: 'Before taking over security, housekeeping or lift AMCs, confirm zero unpaid dues from the builder’s period.' } },
+      { id: 16, type: 'TRAP', tag: 'FINANCE', title: { mr: 'TDS व GST नियम दुर्लक्षित करणे', en: 'Ignoring TDS & GST on Vendor Bills' }, desc: { mr: 'सिक्युरिटी, हाऊसकीपिंग, लिफ्ट AMC किंवा बोअरवेल कंत्राटदाराच्या बिलावर वेळेवर TDS न कापल्यास इन्कम टॅक्स दंड व ऑडिट आक्षेप येतो.', en: 'Failing to deduct TDS on security, lift AMC, or borewell contractor bills triggers Income Tax penalties and audit remarks.' } },
+      { id: 17, type: 'TRAP', tag: 'TECH', title: { mr: 'मुदतबाह्य लिफ्ट परवाना व फायर NOC चा धोका', en: 'Expired Lift Licences & Fire NOC Liability' }, desc: { mr: 'हँडओव्हरनंतर लिफ्ट परवाना किंवा फायर NOC कालबाह्य असल्यास आणि अपघात घडल्यास नवीन अध्यक्ष व सचिवांवर कायदेशीर जबाबदारी येते.', en: 'If lift licences or Fire NOC are expired after handover, any accident exposes the new Chairman & Secretary to legal liability.' } },
+      { id: 18, type: 'TRAP', tag: 'FINANCE', title: { mr: 'रोख व्यवहार व बिलाशिवाय पेमेंट', en: 'Cash Payments Without Bills or Approval' }, desc: { mr: 'रोखीने आणि GST बिल/पावतीशिवाय केलेला खर्च सरकारी ऑडिटर "अनधिकृत खर्च" ठरवतो. नेहमी चेक/ऑनलाइन व दुहेरी सहीने पेमेंट करा.', en: 'Cash payouts without invoices or committee approval are flagged as Unauthorized Expenditure in statutory audits.' } },
+      { id: 19, type: 'TRICK', tag: 'TECH', title: { mr: 'RERA ५ वर्षांचा Defect Liability Period वापरा', en: 'Use RERA 5-Year Defect Liability Period (DLP)' }, desc: { mr: 'ताबा मिळाल्यापासून ५ वर्षांच्या आत बांधकाम त्रुटींसाठी स्वतंत्र आर्किटेक्टकडून फोटोसह अहवाल तयार करून बिल्डरला लेखी नोटीस द्या.', en: 'Under RERA Sec 14(3), serve a dated Architect Defect Report with photos within 5 years of possession so the builder rectifies defects.' } },
+      { id: 20, type: 'TRICK', tag: 'FINANCE', title: { mr: '२४ महिने ॲडव्हान्ससाठी १५ दिवसांची तपासणी मुदत', en: '15-Day Member Verification for Cut-Off Ledger' }, desc: { mr: 'बिल्डरकडून सही केलेले Flat-wise Cut-Off Ledger घेऊन प्रत्येक सभासदाला १५ दिवस पडताळणीसाठी द्या; म्हणजे पुढील बिलांचे वाद टळतात.', en: 'Circulate the builder-signed Flat-wise Cut-Off Ledger to members for a 15-day objection window before issuing new society bills.' } },
+      { id: 21, type: 'TRICK', tag: 'GOV', title: { mr: 'कोणत्याही मोठ्या कामासाठी ३ कोटेशनचा नियम', en: 'Strict 3-Quotation Rule for Major Work' }, desc: { mr: 'दुरुस्ती, AMC, CA किंवा वकिलांची नेमणूक करताना किमान २–३ लेखी कोटेशन्स घेऊनच कमिटी ठरावाने मंजुरी द्या.', en: 'Always collect 2–3 written quotations and pass a committee resolution before awarding contracts or professional assignments.' } },
+      { id: 22, type: 'TIP', tag: 'HANDOVER', title: { mr: 'मंजूर पार्किंग लेआउट व वाटप यादी घ्या', en: 'Collect Approved Parking Layout & Allotment List' }, desc: { mr: 'बिल्डरकडून मंजूर पार्किंग नकाशा व फ्लॅटनिहाय पार्किंग यादी न घेतल्यास भविष्यात पार्किंग व फ्लॅट विक्री NOC वरून मोठे वाद होतात.', en: 'Obtain the sanctioned parking layout and flat-wise allotment register during handover to prevent parking & resale NOC disputes.' } },
+      { id: 23, type: 'TRAP', tag: 'LEGAL', title: { mr: 'नोंदणीपूर्वी कठोर कारवाई किंवा पाणी बंद करणे', en: 'Unregistered Committee Levying Fines / Cutting Utilities' }, desc: { mr: 'अधिकृत नोंदणी होण्यापूर्वी अनधिकृत दंड आकारणे किंवा अत्यावश्यक सुविधा बंद करणे कायदेशीर अडचणीत आणू शकते. सर्व निर्णय सहमतीने घ्या.', en: 'Before formal registration, never disconnect utilities or levy arbitrary fines; operate strictly via consensus and written resolutions.' } }
+    ];
+
+    const IMMUNITY_RULES = [
+      { mr: '१. Gate-1 आधी: वकिलांच्या लेखी अभिप्रायाशिवाय (CHS की AOA) नोंदणी अर्ज नाही.', en: '1. Gate-1 First: Written lawyer opinion confirming CHS vs MAOA before filing registration.' },
+      { mr: '२. Blanket सही नाही: अपूर्ण कागदपत्रे व त्रुटींच्या यादीसहच तात्पुरती पोचपावती (Provisional Receipt).', en: '2. No Blanket Waiver: Sign only a Provisional Receipt listing all pending docs & defects.' },
+      { mr: '३. तज्ज्ञ पडताळणी: हिशोबासाठी स्वतंत्र CA प्रमाणपत्र व इमारतीसाठी स्वतंत्र आर्किटेक्ट अहवाल.', en: '3. Independent Verification: CA Opening Balance Certificate + Architect Defect Report.' },
+      { mr: '४. रोख व वैयक्तिक खाते बंद: सर्व व्यवहार सोसायटी खात्यातून, बिलासह व दुहेरी सहीने.', en: '4. Zero Cash / Personal Accounts: Every rupee via official society account with bills & dual sign.' },
+      { mr: '५. वेगळे निधी: नियमित मेंटेनन्स, कॉर्पस फंड आणि बोअरवेलचे हिशोब पूर्णपणे स्वतंत्र.', en: '5. Segregated Funds: Maintenance, Corpus Fund & Borewell accounts kept strictly separate.' },
+      { mr: '६. ३ कोटेशनचा नियम: मोठ्या कामासाठी किमान २–३ लेखी कोटेशन्स व कमिटी ठराव.', en: '6. 3-Quotation Rule: Collect 2–3 written quotations before awarding any major contract.' },
+      { mr: '७. लेखी इतिवृत्त व डिजिटल बॅकअप: स्वाक्षरीयुक्त Minutes Book व सोसायटी ई-मेलवर दरमहा बॅकअप.', en: '7. Written Minutes & Backup: Signed Minutes Book + monthly JSON/PDF backup on society email.' }
+    ];
+
+    const PITFALLS_DATA = [
+      {
+        title: { mr: '१. 💰 आर्थिक व सरकारी ऑडिटमधील प्रमुख आक्षेप (Audit Red Flags)', en: '1. 💰 Financial & Statutory Audit Objections (Auditor Red Flags)' },
+        tag: 'FINANCE', open: true,
+        points: [
+          { mr: '<b>न पडताळलेला Opening Balance:</b> बिल्डरची Excel शिल्लक थेट स्वीकारल्यास ऑडिटर "Suspense Account" आक्षेप घेतो. <b>उपाय:</b> स्वतंत्र CA कडून बँक स्टेटमेंटशी जुळवून Opening Balance Certificate घ्या.', en: '<b>Unverified Opening Balance:</b> Accepting builder Excel balances triggers "Suspense Account" audit objections. <b>Fix:</b> Get a CA Opening Balance Certificate reconciled with bank statements.' },
+          { mr: '<b>निधी एकत्र मिसळणे:</b> मेंटेनन्स, कॉर्पस व बोअरवेलचे पैसे एकत्र केल्यास "निधीचा गैरवापर" असा ठपका बसतो. तिन्ही लेजर व ठेवी पूर्णपणे वेगळ्या ठेवा.', en: '<b>Mixing Earmarked Funds:</b> Using Corpus or Borewell money for daily expenses leads to misappropriation remarks. Keep separate ledgers & FDs.' },
+          { mr: '<b>TDS, रोख व्यवहार व वैधानिक रजिस्टर्स:</b> कंत्राटदारांच्या बिलांवर वेळेवर TDS कापा, बिलाशिवाय रोख पेमेंट टाळा आणि Form I, Form J, Share Register व Minutes Book पहिल्या दिवसापासून अद्ययावत ठेवा.', en: '<b>TDS, Cash & Statutory Registers:</b> Deduct TDS on vendor bills, ban cash payouts without bills, and maintain Form I/J, Share Register & Signed Minutes Book.' }
+        ]
+      },
+      {
+        title: { mr: '२. 🏗️ बिल्डर हँडओव्हरमधील लपलेले सापळे (Handover Traps)', en: '2. 🏗️ Builder Handover & Post-Handover Traps' },
+        tag: 'HANDOVER', open: false,
+        points: [
+          { mr: '<b>Blanket Waiver पत्रावर सही:</b> "सर्व समाधानकारक मिळाले" असे लिहून दिल्यास नंतरची गळती किंवा आर्थिक तफावत बिल्डर नाकारू शकतो. नेहमी प्रलंबित यादीसह Provisional Receipt द्या.', en: '<b>Blanket Handover Waiver:</b> Never sign unconditional satisfaction letters; always attach a Pending Documents & Defects list.' },
+          { mr: '<b>जुन्या Vendor ची थकबाकी व Unsold Flats:</b> सिक्युरिटी/लिफ्ट/वीज यांची जुनी बिले बाकी नाहीत याचे No-Dues प्रमाणपत्र घ्या आणि न विकलेल्या फ्लॅट्सचा बिल्डरचा वाटा लेखी निश्चित करा.', en: '<b>Hidden Payables & Unsold Flats:</b> Collect Vendor No-Dues Certificates, Cut-off meter readings, and the written Unsold Flats contribution ledger.' },
+          { mr: '<b>मुदतबाह्य Lift/Fire परवाने व ५ वर्षांचा DLP:</b> लिफ्ट परवाना व Fire NOC वैध नसल्यास अपघाताची जबाबदारी नवीन कमिटीवर येते. तसेच RERA ५ वर्षांच्या आत Architect Defect Report देऊन लेखी नोटीस द्या.', en: '<b>Expired Licences & 5-Year DLP:</b> Verify valid Lift Licences & Fire NOC immediately, and serve a photo-backed Architect Defect Report within RERA’s 5-year DLP.' }
+        ]
+      },
+      {
+        title: { mr: '३. ⚖️ कायदेशीर रचना व Conveyance चे वाद (Legal Pitfalls)', en: '3. ⚖️ Legal Structure & Conveyance Pitfalls' },
+        tag: 'LEGAL', open: false,
+        points: [
+          { mr: '<b>चुकीची संस्था नोंदणी (Gate-1):</b> बिल्डरने MAOA Declaration नोंदवले असल्यास CHS अर्ज रद्द होऊ शकतो. आधी वकिलांचा लेखी अभिप्राय घ्या.', en: '<b>Wrong Entity (CHS vs MAOA):</b> Always clear Gate-1 with a lawyer before filing Form Y-1.' },
+          { mr: '<b>Building A व B सामायिक सुविधा:</b> क्लब हाऊस, बोअरवेल व गार्डनचा खर्च आणि हक्क याबाबत दोन्ही इमारतींचे स्पष्ट लेखी धोरण (Cost-Sharing Formula) ठरवा.', en: '<b>Building A vs B Shared Amenities:</b> Clarify single society vs federation from Sanctioned Layout and adopt a written Common Expense Sharing Formula.' },
+          { mr: '<b>Conveyance ला उशीर:</b> नोंदणी झाल्याने ७/१२ सोसायटीच्या नावावर होत नाही. नोंदणीनंतर लगेच Conveyance / Deemed Conveyance ट्रॅक सुरू ठेवा.', en: '<b>Delaying Conveyance:</b> Registration does not transfer land title. Pursue Conveyance / Deemed Conveyance in parallel.' }
+        ]
+      },
+      {
+        title: { mr: '४. 💧 बोअरवेल प्रकल्पातील संभाव्य वाद (Borewell Conflicts)', en: '4. 💧 Borewell Project-Specific Disputes' },
+        tag: 'TECH', open: false,
+        points: [
+          { mr: '<b>पैसे देणारे व न देणारे सभासद वाद:</b> बोअरवेल ही सोसायटीची सामायिक मालमत्ता राहील व खर्च कसा विभागला जाईल याचा स्पष्ट ठराव सर्वसाधारण सभेत मंजूर करा.', en: '<b>Contributor vs Non-Contributor Clash:</b> Pass a clear General Body Resolution defining borewell ownership and equal cost sharing.' },
+          { mr: '<b>तांत्रिक अपयश व पारदर्शकता:</b> कोटेशन्स, वर्क ऑर्डर, मूळ बिले, खोली, Water Yield Test आणि Lab Water Quality Report स्वतंत्रपणे सर्व सभासदांना खुला करा.', en: '<b>Technical Transparency:</b> Publish a separate Borewell Project Statement with quotations, bills, depth, Yield Test & Lab Quality Report.' }
+        ]
+      },
+      {
+        title: { mr: '५. 👥 सभासद व समितीमधील व्यवस्थापकीय वाद (Governance Disputes)', en: '5. 👥 Member vs Committee & Governance Disputes' },
+        tag: 'GOV', open: false,
+        points: [
+          { mr: '<b>२४ महिने ॲडव्हान्सचा गोंधळ:</b> प्रत्येक फ्लॅटचा ताबा वेगळ्या तारखेला असल्याने बिल्डरकडून सही केलेले Flat-wise Cut-off Ledger घेऊन सभासदांना १५ दिवस तपासणीसाठी द्या.', en: '<b>24-Month Advance Confusion:</b> Obtain a builder-signed Flat-wise Cut-off Ledger and give members a 15-day verification window.' },
+          { mr: '<b>पार्किंग, अनधिकृत दंड व व्हॉट्सॲप निर्णय:</b> मंजूर पार्किंग लेआउट घ्या, नोंदणीपूर्वी पाणी/सुविधा बंद करू नका आणि सर्व आर्थिक निर्णय सभेच्या स्वाक्षरीयुक्त Minutes मध्येच नोंदवा.', en: '<b>Parking, Fines & WhatsApp Trials:</b> Collect Approved Parking Layout, never cut utilities pre-registration, and record all financial decisions in signed Minutes.' }
+        ]
+      }
     ];
 
     const LAWS_DATA = [
@@ -1188,6 +1278,9 @@
         try { state = JSON.parse(raw); } catch { state = JSON.parse(JSON.stringify(DEFAULT_STATE)); }
       } else {
         state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+      if (!Array.isArray(state.immunityChecks) || state.immunityChecks.length !== 7) {
+        state.immunityChecks = [false, false, false, false, false, false, false];
       }
       const defaults = ['Aura@2026', 'Sec@2026', 'Tres@2026', 'Legal@2026', 'Tech@2026'];
       for (let i = 0; i < 5; i++) {
@@ -1500,6 +1593,43 @@
       document.getElementById('lhDecl').value = state.legal.decl;
       renderLegalAdvice();
       renderSpotlight();
+      renderImmunityChecklist();
+    }
+
+    function renderImmunityChecklist() {
+      const box = document.getElementById('immunityChecklistBox');
+      const badge = document.getElementById('immunityScoreBadge');
+      if (!box) return;
+      const checks = state.immunityChecks || [false, false, false, false, false, false, false];
+      const doneCnt = checks.filter(Boolean).length;
+      if (badge) {
+        badge.textContent = `${doneCnt} / 7 SAFEGUARDS`;
+        badge.className = 'tag ' + (doneCnt === 7 ? 'tag-FINANCE' : (doneCnt >= 4 ? 'tag-TECH' : 'tag-CRITICAL'));
+      }
+      box.innerHTML = IMMUNITY_RULES.map((rule, i) => `
+        <label class="flex items-center gap-2 text-xs" style="cursor:pointer;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.03);">
+          <input type="checkbox" ${checks[i] ? 'checked' : ''} onchange="toggleImmunity(${i}, this.checked)" />
+          <span style="${checks[i] ? 'color:var(--emerald);font-weight:700;' : 'color:var(--muted);'}">${t(rule)}</span>
+        </label>
+      `).join('');
+    }
+
+    function toggleImmunity(idx, checked) {
+      if (!requireAdmin()) { renderImmunityChecklist(); return; }
+      state.immunityChecks[idx] = checked;
+      logAudit(`${checked ? 'Verified' : 'Unchecked'} Committee Immunity Rule #${idx + 1}`);
+      saveState();
+      renderImmunityChecklist();
+      const ab = document.getElementById('auditCountBadge');
+      if (ab) ab.textContent = state.auditLog.length;
+    }
+
+    function shareImmunityWA() {
+      const msg =
+        `🛡️ *निर्माण ऑरा समितीसाठी ७ महत्त्वाची खबरदारीची सूत्रे (ऑडिट व हँडओव्हर सुरक्षा):*\n\n` +
+        IMMUNITY_RULES.map((r, i) => `${state.immunityChecks[i] ? '✅' : '⬜'} ${r.mr}`).join('\n') +
+        `\n\nही खबरदारी घेतल्यास भविष्यातील सरकारी ऑडिट व कोणतेही वाद पूर्णपणे टाळता येतील. 🙏`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
     function updateLegalRoute() {
@@ -2055,40 +2185,20 @@
           </div>
         </details>
       `).join('');
-    }
 
-    /* ===========================================================
-       16. NAVIGATION, LANGUAGE, VOICE, GLOSSARY, BACKUP & TOASTS
-       =========================================================== */
-    function switchTab(id) {
-      currentTab = id;
-      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.m-nav-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('tab-' + id).classList.add('active');
-      document.getElementById('nav-' + id).classList.add('active');
-      const mBtn = document.getElementById('mnav-' + id) || document.getElementById('mnav-more');
-      if (mBtn) mBtn.classList.add('active');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function openMoreDrawer() {
-      document.getElementById('moreDrawerModal').classList.add('open');
-    }
-
-    function printAuditReport() {
-      window.print();
-    }
-
-    function toggleFullscreen() {
-      const docEl = document.documentElement;
-      const isFs = document.fullscreenElement || document.webkitFullscreenElement;
-      if (!isFs) {
-        if (docEl.requestFullscreen) docEl.requestFullscreen().catch(() => {});
-        else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
-      } else {
-        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
-        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      const pBox = document.getElementById('pitfallsAccordionContainer');
+      if (pBox) {
+        pBox.innerHTML = PITFALLS_DATA.map(item => `
+          <details class="law-acc" ${item.open ? 'open' : ''}>
+            <summary>
+              <span>${t(item.title)}</span>
+              <span class="tag tag-${item.tag}">${item.tag}</span>
+            </summary>
+            <div class="law-body">
+              <ul>${item.points.map(pt => `<li>${t(pt)}</li>`).join('')}</ul>
+            </div>
+          </details>
+        `).join('');
       }
     }
 
@@ -2099,6 +2209,42 @@
     }
     document.addEventListener('fullscreenchange', syncFsLabel);
     document.addEventListener('webkitfullscreenchange', syncFsLabel);
+
+    function toggleFullscreen() {
+      const docEl = document.documentElement;
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        if (docEl.requestFullscreen) docEl.requestFullscreen().catch(() => {});
+        else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+    }
+
+    function switchTab(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      const pane = document.getElementById('tab-' + tabId);
+      if (pane) pane.classList.add('active');
+
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+      const navBtn = document.getElementById('nav-' + tabId);
+      if (navBtn) navBtn.classList.add('active');
+
+      document.querySelectorAll('.m-nav-btn').forEach(b => b.classList.remove('active'));
+      const mBtn = document.getElementById('mnav-' + tabId) || document.getElementById('mnav-more');
+      if (mBtn) mBtn.classList.add('active');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openMoreDrawer() {
+      document.getElementById('moreDrawerModal').classList.add('open');
+    }
+
+    function printAuditReport() {
+      window.print();
+    }
 
     function setLang(lang) {
       currentLang = lang;
@@ -2194,3 +2340,4 @@
   </script>
 </body>
 </html>
+```

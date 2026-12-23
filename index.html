@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="mr">
 <head>
@@ -287,6 +286,24 @@
 
     @keyframes hlPulse { 0% { box-shadow: 0 0 0 0 rgba(0,240,255,0.85); } 100% { box-shadow: 0 0 0 18px rgba(0,240,255,0); } }
     .highlight-pulse { animation: hlPulse 0.9s ease-out 2; border-color: var(--cyan) !important; }
+
+    /* ── Mentor · Cakewalk · Audit-ready layer ───────────────────────────── */
+    .nav-grid { grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)) !important; }
+    .mentor-note { border-left: 3px solid var(--amber); padding: 6px 12px; font-style: italic; }
+    .mentor-textarea { width: 100%; min-height: 70px; margin-top: 8px; }
+    .meter { height: 10px; background: #1e293b; border-radius: 99px; overflow: hidden; }
+    .meter > span { display: block; height: 100%; transition: width 0.5s ease; }
+    .step-check { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; cursor: pointer; }
+    .step-check input { margin-top: 3px; flex: 0 0 auto; }
+    .badge-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .badge-card { text-align: center; }
+    .badge-card.locked { opacity: 0.5; filter: grayscale(0.85); }
+    .badge-card .bicon { font-size: 2rem; }
+    .confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden; }
+    .confetti-bit { position: absolute; top: -14px; width: 8px; height: 13px; border-radius: 2px; animation: confettiFall 2.6s ease-in forwards; }
+    @keyframes confettiFall { 0% { transform: translateY(0) rotate(0deg); } 100% { transform: translateY(105vh) rotate(620deg); opacity: 0.15; } }
+    body.cakewalk [data-advanced] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) { .meter > span { transition: none; } .confetti-layer { display: none; } }
   </style>
 </head>
 <body>
@@ -317,6 +334,7 @@
             <button id="lang-bi" class="btn btn-sm" onclick="setLang('bi')">मराठी + EN</button>
             <button id="lang-en" class="btn btn-sm" onclick="setLang('en')">English</button>
           </div>
+          <button id="cakewalkBtn" class="btn btn-sm btn-emerald" aria-pressed="true" onclick="toggleCakewalk()">🪄 सोपा मोड</button>
           <button class="btn btn-sm btn-emerald" onclick="speakCurrentScreen()">🔊 <span data-i18n="voice">ऐका</span></button>
           <button class="btn btn-sm btn-amber" onclick="openGlossary()">❓ <span data-i18n="glossary">शब्दकोश</span></button>
           <button id="authPillBtn" class="btn btn-sm" onclick="openAuthModal()">👁️ Member View (Read-Only)</button>
@@ -326,10 +344,11 @@
 
       <!-- 8 DEDICATED NAVIGATION TABS -->
       <nav class="nav-grid">
+        <button id="nav-mentor" class="nav-tab" onclick="switchTab('mentor')"><span class="ic">🧭</span><span data-i18n="tMentor">मार्गदर्शक</span></button>
         <button id="nav-dashboard" class="nav-tab active" onclick="switchTab('dashboard')"><span class="ic">🏠</span><span data-i18n="tDash">डॅशबोर्ड</span></button>
         <button id="nav-roadmap" class="nav-tab" onclick="switchTab('roadmap')"><span class="ic">➡️</span><span data-i18n="tRoad">रोडमॅप</span></button>
-        <button id="nav-gantt" class="nav-tab" onclick="switchTab('gantt')"><span class="ic">📊</span><span data-i18n="tGantt">गॅन्ट चार्ट</span></button>
-        <button id="nav-cpm" class="nav-tab" onclick="switchTab('cpm')"><span class="ic">⚡</span><span data-i18n="tCpm">CPM / PERT</span></button>
+        <button id="nav-gantt" class="nav-tab" data-advanced onclick="switchTab('gantt')"><span class="ic">📊</span><span data-i18n="tGantt">गॅन्ट चार्ट</span></button>
+        <button id="nav-cpm" class="nav-tab" data-advanced onclick="switchTab('cpm')"><span class="ic">⚡</span><span data-i18n="tCpm">CPM / PERT</span></button>
         <button id="nav-finance" class="nav-tab" onclick="switchTab('finance')"><span class="ic">💰</span><span data-i18n="tFin">हिशोब व कागदपत्रे</span></button>
         <button id="nav-tips" class="nav-tab" onclick="switchTab('tips')"><span class="ic">💡</span><span data-i18n="tTips">टिप्स व ट्रॅप्स</span></button>
         <button id="nav-team" class="nav-tab" onclick="switchTab('team')"><span class="ic">👥</span><span data-i18n="tTeam">समिती व कार्यवाटप</span></button>
@@ -343,8 +362,14 @@
   <!-- ========================================================= -->
   <main class="container" style="padding-top:20px; padding-bottom:54px;">
 
+    <!-- ==================== TAB 0: MENTOR · CAKEWALK · AUDIT-READY ==================== -->
+    <section id="tab-mentor" class="tab-pane">
+      <div id="mentorRoot"></div>
+    </section>
+
     <!-- ==================== TAB 1: DASHBOARD ==================== -->
     <section id="tab-dashboard" class="tab-pane active">
+      <button type="button" class="btn btn-emerald mb-4 w-full" onclick="switchTab('mentor')">🧭 <span data-i18n="tMentorCta">आजचे एक पाऊल — मार्गदर्शकासोबत करा</span></button>
       <div class="card b-cyan mb-4">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <div class="font-black text-sm t-cyan">🟢 <span data-i18n="whatNow">आता काय करायचे? (अध्यक्षांसाठी पुढचे महत्त्वाचे पाऊल)</span></div>
@@ -730,8 +755,8 @@
   <!-- ========================================================= -->
   <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
     <button id="mnav-dashboard" class="m-nav-btn active" onclick="switchTab('dashboard')"><span class="ic">🏠</span><span>Home</span></button>
+    <button id="mnav-mentor" class="m-nav-btn" onclick="switchTab('mentor')"><span class="ic">🧭</span><span>Mentor</span></button>
     <button id="mnav-roadmap" class="m-nav-btn" onclick="switchTab('roadmap')"><span class="ic">➡️</span><span>Roadmap</span></button>
-    <button id="mnav-gantt" class="m-nav-btn" onclick="switchTab('gantt')"><span class="ic">📊</span><span>Gantt</span></button>
     <button id="mnav-finance" class="m-nav-btn" onclick="switchTab('finance')"><span class="ic">💰</span><span>Finance</span></button>
     <button id="mnav-team" class="m-nav-btn" onclick="switchTab('team')"><span class="ic">👥</span><span>Team</span></button>
     <button id="mnav-more" class="m-nav-btn" onclick="openMoreDrawer()"><span class="ic">⋯</span><span>More</span></button>
@@ -744,7 +769,9 @@
         <button class="btn btn-sm" onclick="closeModal('moreDrawerModal')">✕</button>
       </div>
       <div class="grid g-2">
-        <button class="btn btn-violet" onclick="closeModal('moreDrawerModal');switchTab('cpm')">⚡ CPM / PERT Lab</button>
+        <button class="btn btn-cyan" onclick="closeModal('moreDrawerModal');switchTab('roadmap')">➡️ Roadmap</button>
+        <button class="btn btn-violet" data-advanced onclick="closeModal('moreDrawerModal');switchTab('gantt')">📊 Gantt</button>
+        <button class="btn btn-violet" data-advanced onclick="closeModal('moreDrawerModal');switchTab('cpm')">⚡ CPM / PERT Lab</button>
         <button class="btn btn-amber" onclick="closeModal('moreDrawerModal');switchTab('tips')">💡 Tips & Traps (23)</button>
         <button class="btn btn-cyan" onclick="closeModal('moreDrawerModal');switchTab('laws')">⚖️ Laws & Rules</button>
         <button class="btn btn-emerald" onclick="closeModal('moreDrawerModal');openGlossary()">❓ Glossary</button>
@@ -938,6 +965,8 @@
       appTitle: { mr: 'निर्माण ऑरा — स्थापना व बिल्डर हँडओव्हर कमांड सेंटर', en: 'Nirman Aura — Formation & Builder Handover Command Centre' },
       appSub: { mr: 'पुणे, महाराष्ट्र • 15 सदस्य व्यवस्थापन समिती • 🛡️ Audit Ready', en: 'Pune, Maharashtra • 15-Member Management Committee • 🛡️ Audit Ready' },
       voice: { mr: 'ऐका', en: 'Voice' },
+      tMentor: { mr: 'मार्गदर्शक', en: 'Mentor' },
+      tMentorCta: { mr: 'आजचे एक पाऊल — मार्गदर्शकासोबत करा', en: 'Today’s one step — do it with the mentor' },
       glossary: { mr: 'शब्दकोश', en: 'Glossary' },
       tDash: { mr: 'डॅशबोर्ड', en: 'Dashboard' },
       tRoad: { mr: 'रोडमॅप', en: 'Roadmap' },
@@ -1298,7 +1327,7 @@
       const actor = activeAdmin ? `${activeAdmin.name} (${activeAdmin.key})` : 'Guest';
       const ts = new Date().toISOString().slice(0, 16).replace('T', ' ');
       state.auditLog.unshift({ ts, actor, action });
-      if (state.auditLog.length > 50) state.auditLog.pop();
+      if (state.auditLog.length > 1000) state.auditLog.pop();
       saveState();
     }
 
@@ -1372,6 +1401,7 @@
         logAudit('Unlocked Admin Edit Mode');
         resetInactivityTimer();
         updateAuthPill();
+        renderAll();
         openAuthModal();
         showToast(`🔓 Welcome ${admin.name}! Edit rights enabled.`, 'emerald');
       } else {
@@ -1391,6 +1421,7 @@
       activeAdmin = null;
       if (inactivityTimer) clearTimeout(inactivityTimer);
       updateAuthPill();
+      renderAll();
       closeModal('authModal');
       showToast(auto ? '🔒 Auto-locked after 15 min inactivity.' : '🔒 Switched to Read-Only Member View.', 'amber');
     }
@@ -2332,6 +2363,442 @@
       renderTips();
       renderTeam();
       renderLaws();
+      renderMentor();
+      applyCakewalk();
+    }
+
+    /* ===========================================================
+       16. MENTOR · CAKEWALK · AUDIT-READY (zero-experience layer)
+       Reads the same state as every other tab. Every change still goes
+       through requireAdmin(), logAudit() and saveState(). Nothing is deleted.
+       =========================================================== */
+    let cakewalkMode = true;
+    let mentorQuery = '';
+    try { cakewalkMode = localStorage.getItem('nirman_aura_cakewalk') !== 'off'; } catch {}
+
+    const MENTOR_TXT = {
+      title: { mr: 'मार्गदर्शक — तुमचा वैयक्तिक सोबती', en: 'Mentor — your personal guide' },
+      sub: { mr: 'एका वेळी एकच पाऊल: काय करायचे, का करायचे आणि कुठे पुरावा ठेवायचा, सोप्या भाषेत.', en: 'One step at a time: what to do, why it matters, and where the proof goes.' },
+      guest: { mr: 'पाहुणे', en: 'Visitor' },
+      hello: { mr: 'नमस्कार', en: 'Hello' },
+      todayStep: { mr: 'आजचे एक पाऊल', en: 'Today’s one step' },
+      why: { mr: 'हे का महत्त्वाचे आहे?', en: 'Why this matters' },
+      steps: { mr: 'पायरी-पायरीने करा', en: 'Step by step' },
+      proof: { mr: 'पूर्ण करण्यापूर्वी पुरावा नोंदवा', en: 'Record the proof before completing' },
+      proofHint: { mr: 'उदा. ठराव क्र. ४ (दि. ११ जाने.), पावती क्र. ..., फाईल कुठे ठेवली आहे', en: 'e.g. Resolution No. 4 (dated …), receipt no. …, where the file is kept' },
+      proofBtn: { mr: '✅ पूर्ण करा — पुरावा नोंदवा', en: '✅ Complete — record proof' },
+      next: { mr: 'पुढचे पाऊल', en: 'Next step' },
+      finale: { mr: '🏆 सर्व क्रमवार पावले पूर्ण! अभिनंदन. आता वार्षिक ऑडिटसाठी पुरावे अद्ययावत ठेवा.', en: '🏆 All sequential steps are complete! Keep the audit evidence current.' },
+      questions: { mr: 'आजचे तुमचे ३ प्रश्न', en: 'Your 3 questions today' },
+      readiness: { mr: 'ऑडिट तयारी (पुराव्यावर आधारित)', en: 'Audit readiness (evidence-based)' },
+      stepsDone: { mr: 'पूर्ण पावले', en: 'Steps completed' },
+      docsHeld: { mr: 'कागदपत्रे हाती', en: 'Documents in hand' },
+      proofDone: { mr: 'पुराव्यासह पूर्ण पावले', en: 'Completed steps with proof' },
+      rule: { mr: 'नियम: सर्व पावले पूर्ण, सर्व कागदपत्रे हाती, प्रत्येक पूर्ण पावलाला पुरावा आणि अडलेली पावले शून्य = ऑडिट-तयार. हे अंतर्गत मोजमाप आहे; लेखापरीक्षण प्रमाणपत्र नाही.', en: 'Rule: all steps done, all documents in hand, proof on every completed step and zero blocked steps = audit-ready. This is an internal measure, not an audit certificate.' },
+      auditEntries: { mr: 'ऑडिट नोंदी', en: 'Audit entries' },
+      latest: { mr: 'शेवटची', en: 'latest' },
+      gaps: { mr: 'अजून हाती न आलेली कागदपत्रे', en: 'Documents still to be received' },
+      missingProof: { mr: 'पूर्ण झाली पण पुरावा नसलेली पावले', en: 'Completed steps still missing proof' },
+      openRoad: { mr: 'रोडमॅपमध्ये उघडा ↗', en: 'Open in roadmap ↗' },
+      badges: { mr: 'तुमचे बॅज व प्रगती', en: 'Your badges & progress' },
+      mine: { mr: 'माझी नेमलेली कामे', en: 'Tasks assigned to me' },
+      noMine: { mr: 'तुम्हाला अजून कोणतेही काम नेमलेले नाही.', en: 'No task is assigned to you yet.' },
+      signIn: { mr: 'वैयक्तिक कामे पाहण्यासाठी पदाधिकारी म्हणून लॉगिन करा.', en: 'Log in as an office bearer to see your personal tasks.' },
+      login: { mr: 'लॉगिन करा', en: 'Log in' },
+      askTitle: { mr: 'मार्गदर्शकाला विचारा', en: 'Ask the mentor' },
+      askPh: { mr: 'उदा. Conveyance, MAOA, बोअरवेल, CPM', en: 'e.g. Conveyance, MAOA, borewell, CPM' },
+      noHit: { mr: 'या शब्दाचे उत्तर अजून नाही. शब्दकोश किंवा टिप्स टॅब पहा.', en: 'No answer for that yet. Try the glossary or the tips tab.' },
+      reportTitle: { mr: 'साप्ताहिक प्रगती अहवाल (व्हॉट्सॲपसाठी तयार)', en: 'Weekly progress note (ready for WhatsApp)' },
+      copyReport: { mr: 'अहवाल कॉपी करा', en: 'Copy note' },
+      sendReport: { mr: 'व्हॉट्सॲपवर पाठवा', en: 'Send on WhatsApp' },
+      modeOn: { mr: 'सोपा मोड: चालू', en: 'Cakewalk: on' },
+      modeOff: { mr: 'सोपा मोड: बंद', en: 'Cakewalk: off' },
+      finaleTitle: { mr: '🏆 क्रमवार पावले पूर्ण', en: '🏆 Sequential steps complete' },
+      needProof: { mr: 'हे पाऊल पूर्ण म्हणून नोंदले आहे, पण पुरावा अजून नोंदलेला नाही. पुरावा नोंदवल्यावरच पुढचे पाऊल उघडेल.', en: 'This step is marked done, but its proof is not recorded yet. The next step opens once proof is recorded.' },
+      lockBtn: { mr: '🔒 पुरावा नोंदवा आणि पाऊल बंद करा', en: '🔒 Record proof and close this step' },
+      attachBtn: { mr: '🧾 पुरावा जोडा', en: '🧾 Attach proof' },
+    };
+
+    const STAKEHOLDERS = {
+      chairman: { mr: 'अध्यक्ष', en: 'Chairman', q: [
+        { mr: 'आजचा निर्णय सभेच्या ठरावाने होणार आहे का?', en: 'Is today’s decision backed by a resolution?' },
+        { mr: 'प्रत्येक कामाला एक जबाबदार व्यक्ती व अंतिम तारीख आहे का?', en: 'Does every task have one owner and a deadline?' },
+        { mr: 'बिल्डरला महत्त्वाचे मुद्दे लेखी कळवले आहेत का?', en: 'Have the key points gone to the builder in writing?' },
+      ] },
+      secretary: { mr: 'सचिव', en: 'Secretary', q: [
+        { mr: 'सभेची सूचना सभासदांना लेखी व वेळेत पोहोचली आहे का?', en: 'Did members get the notice in writing, on time?' },
+        { mr: 'इतिवृत्त व ठराव जसेच्या तसे नोंदवहीत आहेत का?', en: 'Are minutes and resolutions recorded exactly as passed?' },
+        { mr: 'प्रत्येक ठरावामागे कोणी, कधी करायचे हे लिहिले आहे का?', en: 'Does each resolution name who acts, and by when?' },
+      ] },
+      treasurer: { mr: 'खजिनदार', en: 'Treasurer', q: [
+        { mr: 'प्रत्येक खर्चाला बिल, मंजुरी व व्हाउचर आहे का?', en: 'Does every payment have a bill, an approval and a voucher?' },
+        { mr: 'बँक शिल्लक व हिशोब जुळतात का?', en: 'Do the bank balance and the books match?' },
+        { mr: 'बोअरवेल व कॉर्पस निधी वेगळे ठेवले आहेत का?', en: 'Are borewell and corpus funds kept separate?' },
+      ] },
+      legal: { mr: 'कायदा व कागदपत्रे प्रमुख', en: 'Legal & documents lead', q: [
+        { mr: 'मूळ कागद पाहिले आहेत, की फक्त प्रत?', en: 'Did you see the originals, not just copies?' },
+        { mr: 'वकिलांचा लेखी अभिप्राय (Gate-1) हाती आला आहे का?', en: 'Is the lawyer’s written Gate-1 opinion in hand?' },
+        { mr: 'MAOA व जमिनीच्या टायटलची तपासणी झाली आहे का?', en: 'Are the MAOA and land-title checks done?' },
+      ] },
+      tech: { mr: 'तांत्रिक व हँडओव्हर प्रमुख', en: 'Tech & handover lead', q: [
+        { mr: 'प्रत्येक दोषाचे फोटो व लेखी नोंद आहे का?', en: 'Is every defect photographed and written down?' },
+        { mr: 'लिफ्ट, फायर व DG चे परवाने मुदतीत आहेत का?', en: 'Are the lift, fire and DG licences in date?' },
+        { mr: 'बोअरवेल अहवाल स्वतंत्र प्रयोगशाळेचा आहे का?', en: 'Is the borewell report from an independent lab?' },
+      ] },
+      viewer: { mr: 'सभासद (दर्शक)', en: 'Member (view only)', q: [
+        { mr: 'माझा फ्लॅट यादीत आहे का?', en: 'Is my flat on the list?' },
+        { mr: 'माझी देखभाल व ठेव नोंद बरोबर आहे का?', en: 'Are my maintenance and deposit entries right?' },
+        { mr: 'प्रश्न कुठे व कसा विचारू?', en: 'Where and how do I raise a question?' },
+      ] },
+    };
+
+    const STATUS_TXT = {
+      completed: { mr: 'पूर्ण', en: 'Done', col: 'var(--emerald)' },
+      inprogress: { mr: 'सुरू आहे', en: 'In progress', col: 'var(--amber)' },
+      notstarted: { mr: 'बाकी', en: 'Not started', col: 'var(--muted)' },
+      blocked: { mr: 'अडलेले', en: 'Blocked', col: 'var(--pink)' },
+    };
+
+    const LEVEL_TXT = {
+      READY: { mr: 'ऑडिट-तयार', en: 'Audit-ready', col: 'var(--emerald)' },
+      PROGRESS: { mr: 'तयारी सुरू आहे', en: 'Preparing', col: 'var(--cyan)' },
+      ATTENTION: { mr: 'लक्ष द्या: अडलेली पावले', en: 'Attention: blocked steps', col: 'var(--pink)' },
+    };
+
+    const MENTOR_NOTES = [
+      { mr: 'आज एक पुरावा जोडा: उद्या ऑडिटमध्ये तोच तुमचा सहकारी असेल.', en: 'Attach one proof today: at audit time it will be your best colleague.' },
+      { mr: 'मूळ कागद पाहा; फक्त ऐकलेल्या गोष्टीवर नोंद करू नका.', en: 'See the original paper; do not record what you only heard.' },
+      { mr: 'प्रश्न विचारणे कमजोरी नाही, ती जबाबदारी आहे.', en: 'Asking questions is not weakness; it is responsibility.' },
+      { mr: 'एकट्याने नव्हे, साथीने: दुसऱ्या अधिकाऱ्याची पडताळणी घ्या.', en: 'Not alone: get a second officer to check your work.' },
+      { mr: 'पैसा जितका पारदर्शक, तितका विश्वास मोठा.', en: 'The more transparent the money, the bigger the trust.' },
+      { mr: 'लहान पाऊल, पक्की नोंद: आज फक्त एक काम पूर्ण करा.', en: 'Small step, firm record: finish just one task today.' },
+      { mr: 'काम झाले असे समजू नका, आणि झाले नाही असेही समजू नका: पुरावा पाहा.', en: 'Do not assume it is done or not done: look at the proof.' },
+    ];
+
+    function mEsc(value) {
+      return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function mentorNote() {
+      return t(MENTOR_NOTES[Math.floor(Date.now() / 86400000) % MENTOR_NOTES.length]);
+    }
+
+    function currentStakeholder() {
+      if (!activeAdmin) return 'viewer';
+      return STAKEHOLDERS[activeAdmin.key] ? activeAdmin.key : 'viewer';
+    }
+
+    function memberIdOfAdmin() {
+      if (!activeAdmin) return null;
+      const m = COMMITTEE_MEMBERS.find(x => x.mr === activeAdmin.name || x.en === activeAdmin.name);
+      return m ? m.id : null;
+    }
+
+    /* Evidence-based readiness. A completed step counts only with a written proof note. */
+    function auditSnapshot() {
+      const total = state.tasks.length;
+      const done = state.tasks.filter(x => x.status === 'completed');
+      const blocked = state.tasks.filter(x => x.status === 'blocked').length;
+      const hasProof = x => Boolean(x.evidence && x.evidence.note);
+      const withProof = done.filter(hasProof).length;
+      const docsTotal = state.docs.length;
+      const docsHeld = state.docs.filter(d => d.status === 'Received' || d.status === 'Verified').length;
+      const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+      const meters = {
+        steps: pct(done.length, total),
+        docs: pct(docsHeld, docsTotal),
+        proof: done.length ? pct(withProof, done.length) : 0,
+      };
+      const level = meters.steps === 100 && meters.docs === 100 && meters.proof === 100 && blocked === 0 ? 'READY'
+        : blocked > 0 ? 'ATTENTION' : 'PROGRESS';
+      return {
+        total, done: done.length, blocked, withProof, docsTotal, docsHeld, meters, level,
+        gaps: state.docs.filter(d => d.status === 'Pending' || d.status === 'Requested'),
+        missingProof: done.filter(x => !hasProof(x)),
+        logCount: state.auditLog.length,
+        lastLog: state.auditLog[0] || null,
+      };
+    }
+
+    function badgesFor(snap) {
+      return [
+        { icon: '🏁', mr: 'पहिले पाऊल', en: 'First proof', need: { mr: 'एका पूर्ण पावलाला पुरावा नोंदवा', en: 'Record proof on one completed step' }, ok: snap.withProof >= 1 },
+        { icon: '📄', mr: 'कागद-शिकारी', en: 'Paper hunter', need: { mr: '५ कागदपत्रे हाती आणा', en: 'Get 5 documents in hand' }, ok: snap.docsHeld >= 5 },
+        { icon: '🤝', mr: 'एकत्र काम', en: 'Team play', need: { mr: 'दोन किंवा अधिक सदस्यांचे काम पूर्ण करा', en: 'Finish a task shared by 2+ members' }, ok: state.tasks.some(x => x.status === 'completed' && (x.assignees || []).length >= 2) },
+        { icon: '🧾', mr: 'नोंदवही-प्रेमी', en: 'Trail keeper', need: { mr: '२५ ऑडिट नोंदी', en: '25 audit entries' }, ok: snap.logCount >= 25 },
+        { icon: '🛡️', mr: 'ऑडिट-तयार', en: 'Audit-ready', need: { mr: 'सर्व मीटर १००%', en: 'All meters at 100%' }, ok: snap.level === 'READY' },
+      ];
+    }
+
+    function mentorSearchHits(query) {
+      const needle = query.trim().toLocaleLowerCase();
+      if (!needle) return [];
+      const hits = [];
+      for (const g of GLOSSARY_ITEMS) {
+        if (`${g.k} ${g.mr} ${g.en}`.toLocaleLowerCase().includes(needle)) {
+          hits.push({ title: g.k, body: t(g), tag: { mr: 'शब्दकोश', en: 'Glossary' } });
+        }
+      }
+      for (const tip of TIPS_DATA) {
+        if (`${tip.title.mr} ${tip.title.en} ${tip.desc.mr} ${tip.desc.en} ${tip.tag} ${tip.type}`.toLocaleLowerCase().includes(needle)) {
+          hits.push({ title: t(tip.title), body: t(tip.desc), tag: { mr: 'टिप / सापळा', en: 'Tip / trap' } });
+        }
+      }
+      return hits.slice(0, 8);
+    }
+
+    function renderMentorSearch() {
+      const input = document.getElementById('mentorQuery');
+      if (input) mentorQuery = input.value;
+      const out = document.getElementById('mentorSearchOut');
+      if (!out) return;
+      if (!mentorQuery.trim()) { out.innerHTML = ''; return; }
+      const hits = mentorSearchHits(mentorQuery);
+      out.innerHTML = hits.length
+        ? hits.map(h => `<div class="card-inner mt-2"><b class="t-cyan">${mEsc(h.title)}</b> <span class="text-xs t-muted">· ${mEsc(t(h.tag))}</span><div class="text-sm t-muted mt-1">${mEsc(h.body)}</div></div>`).join('')
+        : `<p class="text-sm t-muted mt-2">${mEsc(t(MENTOR_TXT.noHit))}</p>`;
+    }
+
+    function buildMentorReport() {
+      const snap = auditSnapshot();
+      const next = mentorOpenSteps()[0] || null;
+      return [
+        '📢 *निर्माण ऑरा — साप्ताहिक प्रगती अहवाल*',
+        `📅 दिनांक: ${new Date().toLocaleDateString('en-IN')}`,
+        '',
+        `✅ पूर्ण झालेली पावले: ${snap.done} / ${snap.total}`,
+        `🧾 पुराव्यासह नोंदलेली पावले: ${snap.withProof}`,
+        `📄 कागदपत्रे हाती: ${snap.docsHeld} / ${snap.docsTotal}`,
+        `🛡️ ऑडिट तयारी: ${LEVEL_TXT[snap.level].mr}`,
+        `🚧 अडलेली पावले: ${snap.blocked}`,
+        '',
+        `➡️ आता पुढचे पाऊल: ${next ? `${next.id} — ${next.title.mr}` : '🏆 सर्व पावले पूर्ण'}`,
+        '',
+        'ही अंतर्गत प्रगती माहिती आहे; अधिकृत सूचना किंवा ठराव नाही. सभासदांना कळवायच्या बाबी अधिकृत माध्यमातून द्या.',
+        '– समिती कार्यालय, निर्माण ऑरा',
+      ].join('\n');
+    }
+
+    function copyMentorReport() {
+      const ta = document.getElementById('mentorReport');
+      if (!ta) return;
+      const done = () => showToast('📋 अहवाल कॉपी झाला. व्हॉट्सॲपवर पेस्ट करा!', 'emerald');
+      ta.select();
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(ta.value).then(done, () => { document.execCommand('copy'); done(); });
+      } else {
+        document.execCommand('copy');
+        done();
+      }
+    }
+
+    function sendMentorReport() {
+      const ta = document.getElementById('mentorReport');
+      if (ta) window.open(`https://wa.me/?text=${encodeURIComponent(ta.value)}`, '_blank', 'noopener');
+    }
+
+    function celebrate(message) {
+      showToast(message, 'emerald');
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const layer = document.createElement('div');
+      layer.className = 'confetti-layer';
+      const colors = ['#00f0ff', '#00ff9d', '#ffb800', '#ff2a6d', '#a855f7'];
+      for (let i = 0; i < 46; i++) {
+        const bit = document.createElement('span');
+        bit.className = 'confetti-bit';
+        bit.style.left = `${Math.random() * 100}%`;
+        bit.style.background = colors[i % colors.length];
+        bit.style.animationDelay = `${Math.random() * 0.5}s`;
+        layer.appendChild(bit);
+      }
+      document.body.appendChild(layer);
+      setTimeout(() => layer.remove(), 3200);
+    }
+
+    /* Open steps: unfinished SEQ steps, plus finished ones still waiting for written proof. */
+    function mentorOpenSteps() {
+      return state.tasks.filter(x => x.track === 'SEQ' && (x.status !== 'completed' || !(x.evidence && x.evidence.note)));
+    }
+
+    /* Attach written proof to a step. Used for steps finished earlier or through the checklist. */
+    function attachProof(id, inputId) {
+      if (!requireAdmin()) return;
+      const tk = state.tasks.find(x => x.id === id);
+      if (!tk) return;
+      const input = document.getElementById(inputId || ('proof-' + id));
+      const note = (input ? input.value : '').trim();
+      if (note.length < 4) {
+        showToast('🧾 पुरावा किंवा नोंद किमान ४ अक्षरांत लिहा.', 'amber');
+        if (input) input.focus();
+        return;
+      }
+      const wasOpen = mentorOpenSteps().includes(tk);
+      const before = new Set(badgesFor(auditSnapshot()).filter(b => b.ok).map(b => b.en));
+      tk.evidence = { note: note.slice(0, 300), by: activeAdmin.name, at: new Date().toISOString().slice(0, 16).replace('T', ' ') };
+      logAudit(`Proof attached to ${id}: ${note.slice(0, 160)}`);
+      saveState();
+      renderAll();
+      if (wasOpen) celebrate(`🎉 ${id} बंद झाले! शाबास, ${activeAdmin.name}.`);
+      else showToast(`🧾 ${id}: पुरावा नोंदवला.`, 'emerald');
+      badgesFor(auditSnapshot()).filter(b => b.ok && !before.has(b.en))
+        .forEach((b, i) => setTimeout(() => showToast(`${b.icon} नवा बॅज: ${b.mr}`, 'cyan'), 1100 + i * 900));
+    }
+
+    /* The proof gate: a step cannot be completed without a written proof note. */
+    function completeStepWithProof() {
+      if (!requireAdmin()) return;
+      const hero = mentorOpenSteps()[0];
+      if (!hero) return;
+      if (hero.status === 'completed') { attachProof(hero.id, 'mentorEvidence'); return; }
+      const input = document.getElementById('mentorEvidence');
+      const note = (input ? input.value : '').trim();
+      if (note.length < 4) {
+        showToast('🧾 पूर्ण करण्यापूर्वी पुरावा किंवा नोंद किमान ४ अक्षरांत लिहा.', 'amber');
+        if (input) input.focus();
+        return;
+      }
+      const before = new Set(badgesFor(auditSnapshot()).filter(b => b.ok).map(b => b.en));
+      hero.status = 'completed';
+      (hero.sub || []).forEach(s => { s.done = true; });
+      hero.evidence = { note: note.slice(0, 300), by: activeAdmin.name, at: new Date().toISOString().slice(0, 16).replace('T', ' ') };
+      logAudit(`Completed ${hero.id} with proof: ${note.slice(0, 160)}`);
+      saveState();
+      renderAll();
+      celebrate(`🎉 ${hero.id} पूर्ण झाले! शाबास, ${activeAdmin.name}.`);
+      badgesFor(auditSnapshot()).filter(b => b.ok && !before.has(b.en))
+        .forEach((b, i) => setTimeout(() => showToast(`${b.icon} नवा बॅज: ${b.mr}`, 'cyan'), 1100 + i * 900));
+    }
+
+    function renderMentor() {
+      const root = document.getElementById('mentorRoot');
+      if (!root || !state) return;
+      const open = mentorOpenSteps();
+      const allDone = open.length === 0;
+      const hero = open[0] || state.tasks.filter(x => x.track === 'SEQ').pop() || state.tasks[state.tasks.length - 1];
+      const snap = auditSnapshot();
+      const who = STAKEHOLDERS[currentStakeholder()];
+      const nextSeq = open[1] || null;
+      const memberId = memberIdOfAdmin();
+      const mine = memberId ? state.tasks.filter(x => (x.assignees || []).includes(memberId)) : [];
+      const lvl = LEVEL_TXT[snap.level];
+      const heroDone = hero.status === 'completed';
+      const subs = hero.sub || [];
+      const stepsDone = subs.filter(s => s.done).length;
+      const meter = (label, value, col) => `<div class="mt-2"><div class="flex justify-between text-xs mb-1"><span>${mEsc(label)}</span><b style="color:${col}">${value}%</b></div><div class="meter"><span style="width:${value}%;background:${col}"></span></div></div>`;
+      const stepList = subs.map((s, i) => `<label class="step-check"><input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSubtask('${hero.id}', ${i}, this.checked)"><span class="${s.done ? 't-emerald' : ''}">${mEsc(t(s))}</span></label>`).join('');
+      const openIn = id => `switchTab('roadmap');setTimeout(() => focusTaskCard('${id}'), 150)`;
+      const statusOpts = ['Pending', 'Requested', 'Received', 'Verified'];
+
+      root.innerHTML = `
+        <section class="card b-cyan mb-4 mentor-hero">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-black text-xl t-cyan">${mEsc(t(MENTOR_TXT.title))}</div>
+              <p class="text-sm t-muted mt-1">${mEsc(t(MENTOR_TXT.sub))}</p>
+            </div>
+            <span class="tag tag-SEQ">${mEsc(t(who))}</span>
+          </div>
+          <p class="font-bold mt-3">👋 ${mEsc(t(MENTOR_TXT.hello))}, ${mEsc(activeAdmin ? activeAdmin.name : t(MENTOR_TXT.guest))}</p>
+          <p class="text-sm mentor-note mt-2">${mEsc(mentorNote())}</p>
+          <p class="text-sm font-bold mt-3">${mEsc(t(MENTOR_TXT.questions))}</p>
+          <ul class="text-sm mt-1" style="padding-left:20px;">${who.q.map(q => `<li>${mEsc(t(q))}</li>`).join('')}</ul>
+        </section>
+
+        <section class="card b-emerald mb-4">
+          <div class="text-xs font-bold t-emerald">${mEsc(t(allDone ? MENTOR_TXT.finaleTitle : MENTOR_TXT.todayStep))}</div>
+          <h2 class="font-black text-lg mt-1">${mEsc(hero.id)}: ${mEsc(t(hero.title))}</h2>
+          <div class="flex flex-wrap gap-2 mt-2">${renderTagPills(hero.tags || [], false)}</div>
+          <p class="text-sm t-muted mt-2">👥 ${mEsc((hero.assignees || []).map(getMemberLabel).join(', ') || '—')} · ${stepsDone}/${subs.length}</p>
+          <p class="text-sm font-bold mt-3">${mEsc(t(MENTOR_TXT.why))}</p>
+          <p class="text-sm mt-1">${mEsc(t(hero.desc))}</p>
+          <p class="text-sm font-bold mt-3">${mEsc(t(MENTOR_TXT.steps))}</p>
+          <div class="mt-1">${stepList}</div>
+          ${hero.callout ? `<div class="card-inner mt-3 text-sm">${mEsc(t(hero.callout))}</div>` : ''}
+          ${allDone
+            ? `<div class="card-inner mt-3 font-bold t-emerald">${mEsc(t(MENTOR_TXT.finale))}</div>`
+            : heroDone
+            ? `<div class="card-inner mt-3">
+                <div class="font-bold t-amber">${mEsc(t(MENTOR_TXT.needProof))}</div>
+                <label class="text-sm font-bold mt-2 block" for="mentorEvidence">${mEsc(t(MENTOR_TXT.proof))}</label>
+                <textarea id="mentorEvidence" class="mentor-textarea" maxlength="300" placeholder="${mEsc(t(MENTOR_TXT.proofHint))}"></textarea>
+                <button type="button" class="btn btn-amber mt-2" onclick="attachProof('${hero.id}', 'mentorEvidence')">${mEsc(t(MENTOR_TXT.lockBtn))}</button>
+              </div>`
+            : `<div class="card-inner mt-3">
+                <label class="text-sm font-bold" for="mentorEvidence">${mEsc(t(MENTOR_TXT.proof))}</label>
+                <textarea id="mentorEvidence" class="mentor-textarea" maxlength="300" placeholder="${mEsc(t(MENTOR_TXT.proofHint))}"></textarea>
+                <button type="button" class="btn btn-emerald mt-2" onclick="completeStepWithProof()">${mEsc(t(MENTOR_TXT.proofBtn))}</button>
+              </div>`}
+          <p class="text-sm t-muted mt-3">➡️ ${mEsc(t(MENTOR_TXT.next))}: ${nextSeq ? `${mEsc(nextSeq.id)} — ${mEsc(t(nextSeq.title))}` : '—'}</p>
+        </section>
+
+        <section class="card mb-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold t-cyan">${mEsc(t(MENTOR_TXT.readiness))}</div>
+              <h2 class="font-black text-lg mt-1" style="color:${lvl.col}">${mEsc(t(lvl))}</h2>
+            </div>
+            <span class="tag" style="border-color:${lvl.col};color:${lvl.col}">${snap.done}/${snap.total}</span>
+          </div>
+          ${meter(t(MENTOR_TXT.stepsDone), snap.meters.steps, 'var(--cyan)')}
+          ${meter(t(MENTOR_TXT.docsHeld), snap.meters.docs, 'var(--emerald)')}
+          ${meter(t(MENTOR_TXT.proofDone), snap.meters.proof, 'var(--amber)')}
+          <p class="text-xs t-muted mt-3">${mEsc(t(MENTOR_TXT.rule))}</p>
+          <p class="text-xs t-muted mt-1">🧾 ${mEsc(t(MENTOR_TXT.auditEntries))}: ${snap.logCount}${snap.lastLog ? ` · ${mEsc(t(MENTOR_TXT.latest))}: ${mEsc(snap.lastLog.ts)}` : ''}</p>
+          ${snap.missingProof.length ? `
+            <p class="text-sm font-bold mt-3">${mEsc(t(MENTOR_TXT.missingProof))}</p>
+            ${snap.missingProof.map(x => `<div class="card-inner mt-2"><div class="text-sm">${mEsc(x.id)}: ${mEsc(t(x.title))}</div><input id="proof-${x.id}" class="w-full mt-2" maxlength="300" placeholder="${mEsc(t(MENTOR_TXT.proofHint))}" aria-label="${mEsc(t(MENTOR_TXT.proof))}"><div class="flex flex-wrap gap-2 mt-2"><button type="button" class="btn btn-sm btn-emerald" onclick="attachProof('${x.id}')">${mEsc(t(MENTOR_TXT.attachBtn))}</button><button type="button" class="btn btn-sm" onclick="${openIn(x.id)}">${mEsc(t(MENTOR_TXT.openRoad))}</button></div></div>`).join('')}` : ''}
+          ${snap.gaps.length ? `
+            <p class="text-sm font-bold mt-3">${mEsc(t(MENTOR_TXT.gaps))} (${snap.gaps.length})</p>
+            ${snap.gaps.slice(0, 6).map(d => `<div class="card-inner mt-2 flex flex-wrap justify-between items-center gap-2"><span class="text-sm">${mEsc(d.id)}: ${mEsc(t(d.name))}</span><select class="text-xs" style="padding:6px 10px;" onchange="changeDocStatus('${d.id}', this.value)">${statusOpts.map(st => `<option value="${st}" ${d.status === st ? 'selected' : ''}>${st}</option>`).join('')}</select></div>`).join('')}` : ''}
+        </section>
+
+        <section class="card mb-4">
+          <div class="font-bold">${mEsc(t(MENTOR_TXT.badges))}</div>
+          <div class="badge-grid mt-3">${badgesFor(snap).map(b => `<div class="card-inner badge-card ${b.ok ? '' : 'locked'}"><div class="bicon">${b.icon}</div><div class="font-bold mt-1">${mEsc(t(b))}</div><div class="text-xs t-muted mt-1">${b.ok ? '✅' : '🔒'} ${mEsc(t(b.need))}</div></div>`).join('')}</div>
+        </section>
+
+        <section class="card mb-4">
+          <div class="font-bold">${mEsc(t(MENTOR_TXT.mine))}</div>
+          ${!activeAdmin
+            ? `<p class="text-sm t-muted mt-2">${mEsc(t(MENTOR_TXT.signIn))}</p><button type="button" class="btn btn-cyan mt-2" onclick="openAuthModal()">🔐 ${mEsc(t(MENTOR_TXT.login))}</button>`
+            : (mine.length
+              ? mine.map(x => `<div class="card-inner mt-2 flex flex-wrap justify-between items-center gap-2"><span class="text-sm">${mEsc(x.id)}: ${mEsc(t(x.title))}</span><span class="text-xs font-bold" style="color:${(STATUS_TXT[x.status] || STATUS_TXT.notstarted).col}">${mEsc(t(STATUS_TXT[x.status] || STATUS_TXT.notstarted))}</span></div>`).join('')
+              : `<p class="text-sm t-muted mt-2">${mEsc(t(MENTOR_TXT.noMine))}</p>`)}
+        </section>
+
+        <section class="card mb-4">
+          <div class="font-bold">🔎 ${mEsc(t(MENTOR_TXT.askTitle))}</div>
+          <input id="mentorQuery" type="search" class="w-full mt-2" value="${mEsc(mentorQuery)}" placeholder="${mEsc(t(MENTOR_TXT.askPh))}" aria-label="${mEsc(t(MENTOR_TXT.askTitle))}" oninput="renderMentorSearch()">
+          <div id="mentorSearchOut"></div>
+        </section>
+
+        <section class="card mb-4">
+          <div class="font-bold">📣 ${mEsc(t(MENTOR_TXT.reportTitle))}</div>
+          <textarea id="mentorReport" class="mentor-textarea mt-2" rows="9" readonly>${mEsc(buildMentorReport())}</textarea>
+          <div class="flex flex-wrap gap-2 mt-2">
+            <button type="button" class="btn btn-emerald" onclick="copyMentorReport()">📋 ${mEsc(t(MENTOR_TXT.copyReport))}</button>
+            <button type="button" class="btn btn-cyan" onclick="sendMentorReport()">💬 ${mEsc(t(MENTOR_TXT.sendReport))}</button>
+          </div>
+        </section>`;
+      renderMentorSearch();
+    }
+
+    function applyCakewalk() {
+      document.body.classList.toggle('cakewalk', cakewalkMode);
+      const btn = document.getElementById('cakewalkBtn');
+      if (btn) {
+        btn.textContent = `🪄 ${t(cakewalkMode ? MENTOR_TXT.modeOn : MENTOR_TXT.modeOff)}`;
+        btn.className = cakewalkMode ? 'btn btn-sm btn-emerald' : 'btn btn-sm';
+        btn.setAttribute('aria-pressed', String(cakewalkMode));
+      }
+      if (cakewalkMode && (currentTab === 'gantt' || currentTab === 'cpm')) switchTab('mentor');
+    }
+
+    function toggleCakewalk() {
+      cakewalkMode = !cakewalkMode;
+      try { localStorage.setItem('nirman_aura_cakewalk', cakewalkMode ? 'on' : 'off'); } catch {}
+      applyCakewalk();
+      showToast(cakewalkMode ? '🪄 सोपा मोड: फक्त आवश्यक टॅब दिसतील.' : '🧰 पूर्ण मोड: सर्व साधने दिसतील.', 'cyan');
     }
 
     window.onload = function () {
@@ -2340,4 +2807,3 @@
   </script>
 </body>
 </html>
-```
